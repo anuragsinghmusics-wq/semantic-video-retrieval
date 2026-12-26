@@ -12,6 +12,9 @@ stage*_data/
 # Generated local index and caches
 index/
 index_*/
+.onnx_cache/
+onnx_models/
+*.onnx
 *.npy
 *.npz
 *.faiss

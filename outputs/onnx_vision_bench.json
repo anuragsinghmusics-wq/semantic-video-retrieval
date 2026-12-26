@@ -1,0 +1,16 @@
+{
+  "onnx_fp32_t2": {
+    "ms_per_img_batch8": 323.19,
+    "est_945_views_s": 305.4,
+    "est_1680_views_s": 543.0,
+    "min_cos_vs_pt": 1.0,
+    "mean_cos_vs_pt": 1.0
+  },
+  "onnx_fp32_t4": {
+    "ms_per_img_batch8": 290.53,
+    "est_945_views_s": 274.6,
+    "est_1680_views_s": 488.1,
+    "min_cos_vs_pt": 1.0,
+    "mean_cos_vs_pt": 1.0
+  }
+}

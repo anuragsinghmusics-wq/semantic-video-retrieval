@@ -1,0 +1,15 @@
+{
+  "size_mb": 185.4,
+  "single_e2e_med_ms": 55.95,
+  "single_e2e_p95_ms": 64.88,
+  "min_cos_vs_pt": 0.920934,
+  "mean_cos_vs_pt": 0.954742,
+  "batch_vs_single_max_diff": 0.0739,
+  "same_vid": 13,
+  "exact_top1": 10,
+  "diffs": [
+    "Q01:V1@15.0->V1@22.0",
+    "Q07:V2@43.0->V2@53.0",
+    "Q08:V3@13.0->V3@14.0"
+  ]
+}

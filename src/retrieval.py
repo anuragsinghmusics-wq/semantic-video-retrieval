@@ -1,4 +1,4 @@
-"""Query validation and exact cosine-similarity retrieval (single- or multi-view)."""
+"""Query validation and exact cosine-similarity retrieval (single-, multi-view, deduped)."""
 
 from __future__ import annotations
 
@@ -42,32 +42,35 @@ def l2_normalize(vectors: np.ndarray) -> np.ndarray:
 
 
 def group_views_by_frame(frames: list[dict]) -> list[dict]:
-    """Group view rows sharing (video_id, frame_idx) into frame-level entries.
+    """Group view entries sharing (video_id, frame_idx), mapping each to its embedding row.
 
-    Works identically for Stage 1 single-view indexes (1 row/frame) and Stage 2
-    multi-view tiled indexes (global + tile rows/frame).
+    Works seamlessly for:
+      - Schema v1 (1 view/frame, no 'emb_row')
+      - Schema v2 (multi-view, 1:1 row mapping)
+      - Schema v3 (multi-view with deduplicated 'emb_row' pointers)
     """
     groups: dict[tuple[str, int], dict] = {}
     ordered_keys: list[tuple[str, int]] = []
-    for row_idx, meta in enumerate(frames):
+    for meta_idx, meta in enumerate(frames):
         key = (meta["video_id"], int(meta["frame_idx"]))
         if key not in groups:
             groups[key] = {
                 "video_id": meta["video_id"],
                 "frame_idx": int(meta["frame_idx"]),
                 "time_s": float(meta["time_s"]),
-                "global_row": None,
-                "tile_rows": [],
-                "all_rows": [],
+                "global_emb_row": None,
+                "tile_refs": [],  # list of (meta_idx, emb_row)
+                "all_refs": [],
             }
             ordered_keys.append(key)
         entry = groups[key]
-        entry["all_rows"].append(row_idx)
+        emb_row = int(meta.get("emb_row", meta_idx))
+        entry["all_refs"].append((meta_idx, emb_row))
         scale = meta.get("scale", "global")
         if scale == "global":
-            entry["global_row"] = row_idx
+            entry["global_emb_row"] = emb_row
         else:
-            entry["tile_rows"].append(row_idx)
+            entry["tile_refs"].append((meta_idx, emb_row))
 
     return [groups[k] for k in ordered_keys]
 
@@ -78,7 +81,7 @@ def score_frames_multiview(
     frame_groups: list[dict],
     global_weight: float = 0.5,
 ) -> tuple[np.ndarray, list[list[dict]]]:
-    """Aggregate view cosine similarities [Q, N_views] to frame scores [Q, N_frames].
+    """Aggregate embedding cosine similarities [Q, N_unique_embs] to frame scores [Q, N_frames].
 
     For each query and frame:
         score = global_weight * global_sim + (1 - global_weight) * max_tile_sim
@@ -93,20 +96,19 @@ def score_frames_multiview(
     evidence: list[list[dict]] = [[] for _ in range(num_q)]
 
     for fg_idx, grp in enumerate(frame_groups):
-        all_rows = grp["all_rows"]
-        g_row = grp["global_row"]
-        t_rows = grp["tile_rows"]
+        g_row = grp["global_emb_row"]
+        t_refs = grp["tile_refs"]
 
-        if t_rows and g_row is not None:
+        if t_refs and g_row is not None:
             g_scores = sim_matrix[:, g_row]
-            t_mat = sim_matrix[:, t_rows]
+            t_emb_rows = [er for _, er in t_refs]
+            t_mat = sim_matrix[:, t_emb_rows]
             best_t_pos = np.argmax(t_mat, axis=1)
             best_t_scores = t_mat[np.arange(num_q), best_t_pos]
-            fused = global_weight * g_scores + (1.0 - global_weight) * best_t_scores
-            frame_scores[:, fg_idx] = fused
+            frame_scores[:, fg_idx] = global_weight * g_scores + (1.0 - global_weight) * best_t_scores
             for q_idx in range(num_q):
-                win_row = t_rows[int(best_t_pos[q_idx])]
-                win_meta = frames[win_row]
+                win_meta_idx = t_refs[int(best_t_pos[q_idx])][0]
+                win_meta = frames[win_meta_idx]
                 evidence[q_idx].append(
                     {
                         "global_score": round(float(g_scores[q_idx]), 6),
@@ -115,14 +117,15 @@ def score_frames_multiview(
                         "best_tile_box_norm": win_meta.get("box_norm"),
                     }
                 )
-        elif t_rows:
-            t_mat = sim_matrix[:, t_rows]
+        elif t_refs:
+            t_emb_rows = [er for _, er in t_refs]
+            t_mat = sim_matrix[:, t_emb_rows]
             best_t_pos = np.argmax(t_mat, axis=1)
             best_t_scores = t_mat[np.arange(num_q), best_t_pos]
             frame_scores[:, fg_idx] = best_t_scores
             for q_idx in range(num_q):
-                win_row = t_rows[int(best_t_pos[q_idx])]
-                win_meta = frames[win_row]
+                win_meta_idx = t_refs[int(best_t_pos[q_idx])][0]
+                win_meta = frames[win_meta_idx]
                 evidence[q_idx].append(
                     {
                         "global_score": None,
@@ -132,16 +135,16 @@ def score_frames_multiview(
                     }
                 )
         else:
-            row_idx = all_rows[0]
-            r_scores = sim_matrix[:, row_idx]
+            meta_idx, emb_row = grp["all_refs"][0]
+            r_scores = sim_matrix[:, emb_row]
             frame_scores[:, fg_idx] = r_scores
             for q_idx in range(num_q):
                 evidence[q_idx].append(
                     {
                         "global_score": round(float(r_scores[q_idx]), 6),
                         "best_tile_score": None,
-                        "best_tile_id": frames[row_idx].get("tile_id", "global"),
-                        "best_tile_box_norm": frames[row_idx].get("box_norm", [0.0, 0.0, 1.0, 1.0]),
+                        "best_tile_id": frames[meta_idx].get("tile_id", "global"),
+                        "best_tile_box_norm": frames[meta_idx].get("box_norm", [0.0, 0.0, 1.0, 1.0]),
                     }
                 )
 
@@ -161,14 +164,12 @@ def rank_queries(
     f_embs = l2_normalize(frame_embeddings)
     if q_embs.shape[0] != len(queries):
         raise ValueError("Query count does not match query embedding rows")
-    if f_embs.shape[0] != len(frames):
-        raise ValueError("Frame/view count does not match frame embedding rows")
     if q_embs.shape[1] != f_embs.shape[1]:
         raise ValueError(
             f"Embedding dimension mismatch: query={q_embs.shape[1]}, frame={f_embs.shape[1]}"
         )
 
-    sim_matrix = q_embs @ f_embs.T  # Cosine similarity in [-1, 1], shape [Q, N_views]
+    sim_matrix = q_embs @ f_embs.T  # Cosine similarity in [-1, 1], shape [Q, N_unique_embs]
     frame_groups = group_views_by_frame(frames)
     frame_scores, evidence = score_frames_multiview(
         sim_matrix=sim_matrix,

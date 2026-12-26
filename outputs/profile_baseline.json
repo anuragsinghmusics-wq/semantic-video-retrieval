@@ -1,0 +1,33 @@
+{
+  "cpu_physical": 2,
+  "cpu_logical": 4,
+  "ram_total_gb": 8.27,
+  "ram_avail_gb": 0.89,
+  "tokenize_single_med_ms": 2.752,
+  "thread_sweep": {
+    "1": {
+      "single_text_med_ms": 168.63,
+      "single_text_p95_ms": 243.75,
+      "batch13_text_med_ms": 1905.16,
+      "score_fuse_batch13_ms": 11.56,
+      "img_b1_ms": 459.98,
+      "img_b8_per_img_ms": 419.85
+    },
+    "2": {
+      "single_text_med_ms": 146.21,
+      "single_text_p95_ms": 305.44,
+      "batch13_text_med_ms": 1350.91,
+      "score_fuse_batch13_ms": 36.405,
+      "img_b1_ms": 331.2,
+      "img_b8_per_img_ms": 277.85
+    },
+    "4": {
+      "single_text_med_ms": 127.77,
+      "single_text_p95_ms": 159.94,
+      "batch13_text_med_ms": 1159.53,
+      "score_fuse_batch13_ms": 14.91,
+      "img_b1_ms": 302.47,
+      "img_b8_per_img_ms": 291.39
+    }
+  }
+}

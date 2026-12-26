@@ -1,4 +1,4 @@
-"""CLI entry point for semantic video retrieval (Stage 2 multi-scale tiled).
+"""CLI entry point for semantic video retrieval (Stage 2 optimized: SigLIP + tiling + adaptive cache).
 
 Required commands (unchanged from Checkpoint 1):
     python main.py index --videos videos --out index
@@ -16,10 +16,12 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import psutil
 import torch
 import transformers
 from PIL import Image
 
+from src.adaptive_cache import AdaptiveTileCache
 from src.encoder import DEFAULT_MODEL_ID, ClipEncoder
 from src.index_store import INDEX_SCHEMA_VERSION, load_index, save_index
 from src.retrieval import group_views_by_frame, rank_queries, score_frames_multiview, validate_queries
@@ -33,10 +35,24 @@ def _percentile(values: list[float], pct: float) -> float:
     return float(np.percentile(np.asarray(values, dtype=np.float64), pct))
 
 
+def _default_physical_threads() -> int:
+    phys = psutil.cpu_count(logical=False)
+    if phys and phys >= 1:
+        return int(phys)
+    return max(1, (psutil.cpu_count(logical=True) or 2) // 2)
+
+
+def _configure_threads(requested: int | None) -> int:
+    nt = requested if (requested is not None and requested > 0) else _default_physical_threads()
+    torch.set_num_threads(nt)
+    return nt
+
+
 def cmd_index(args: argparse.Namespace) -> None:
     videos_dir = Path(args.videos)
     out_dir = Path(args.out)
     video_paths = list_videos(videos_dir)
+    num_threads = _configure_threads(args.threads)
 
     t_total_start = time.perf_counter()
 
@@ -44,29 +60,37 @@ def cmd_index(args: argparse.Namespace) -> None:
     encoder = ClipEncoder(model_id=args.model, device=args.device)
     model_load_time_s = time.perf_counter() - t_model_start
 
-    all_embeddings: list[np.ndarray] = []
+    cache = (
+        AdaptiveTileCache(
+            mean_thresh=args.cache_mean_thresh,
+            block_thresh=args.cache_block_thresh,
+        )
+        if args.adaptive_cache
+        else None
+    )
+
+    unique_embeddings: list[np.ndarray] = []
+    next_emb_row = 0
     view_records: list[dict] = []
     video_infos: list[dict] = []
 
     decode_time_s = 0.0
     encode_time_s = 0.0
+    cache_check_time_s = 0.0
     unique_frames_sampled = 0
 
-    global_batch_meta: list[dict] = []
-    global_batch_imgs: list[Image.Image] = []
-    tile_batch_meta: list[dict] = []
-    tile_batch_imgs: list[Image.Image] = []
-
+    global_batch_items: list[tuple[int, str, str, object, Image.Image]] = []
+    tile_batch_items: list[tuple[int, str, str, object, Image.Image]] = []
     disable_global_crop = not args.center_crop
 
-    def flush_views(
-        metas: list[dict],
-        imgs: list[Image.Image],
+    def flush_items(
+        items: list[tuple[int, str, str, object, Image.Image]],
         no_crop: bool,
     ) -> None:
         nonlocal encode_time_s
-        if not imgs:
+        if not items:
             return
+        imgs = [it[4] for it in items]
         t_enc = time.perf_counter()
         embs = encoder.encode_images(
             imgs,
@@ -74,11 +98,10 @@ def cmd_index(args: argparse.Namespace) -> None:
             disable_center_crop=no_crop,
         )
         encode_time_s += time.perf_counter() - t_enc
-        all_embeddings.append(embs)
-        for m in metas:
-            view_records.append({"row": len(view_records), **m})
-        metas.clear()
-        imgs.clear()
+        # Place each vector at its pre-assigned emb_row index.
+        for (assigned_row, _, _, _, _), vec in zip(items, embs):
+            unique_embeddings[assigned_row] = vec
+        items.clear()
 
     for vp in video_paths:
         frame_iter, vinfo = iter_sampled_frames(vp, target_fps=args.fps)
@@ -93,17 +116,39 @@ def cmd_index(args: argparse.Namespace) -> None:
                 "time_s": round(rec.time_s, 4),
             }
             for spec, view_img in views:
-                meta = {**base_meta, **spec.to_dict()}
-                if spec.scale == "global":
-                    global_batch_meta.append(meta)
-                    global_batch_imgs.append(view_img)
-                    if len(global_batch_imgs) >= args.batch_size:
-                        flush_views(global_batch_meta, global_batch_imgs, no_crop=disable_global_crop)
+                reused_row = None
+                thumb = None
+                if cache is not None:
+                    t_c = time.perf_counter()
+                    reused_row, thumb = cache.check(rec.video_id, spec.tile_id, view_img)
+                    cache_check_time_s += time.perf_counter() - t_c
+
+                if reused_row is not None:
+                    emb_row = reused_row
                 else:
-                    tile_batch_meta.append(meta)
-                    tile_batch_imgs.append(view_img)
-                    if len(tile_batch_imgs) >= args.batch_size:
-                        flush_views(tile_batch_meta, tile_batch_imgs, no_crop=False)
+                    emb_row = next_emb_row
+                    next_emb_row += 1
+                    unique_embeddings.append(np.empty(encoder.embedding_dim, dtype=np.float32))
+                    if cache is not None and thumb is not None:
+                        cache.update(rec.video_id, spec.tile_id, thumb, emb_row)
+                    entry = (emb_row, rec.video_id, spec.tile_id, thumb, view_img)
+                    if spec.scale == "global":
+                        global_batch_items.append(entry)
+                        if len(global_batch_items) >= args.batch_size:
+                            flush_items(global_batch_items, no_crop=disable_global_crop)
+                    else:
+                        tile_batch_items.append(entry)
+                        if len(tile_batch_items) >= args.batch_size:
+                            flush_items(tile_batch_items, no_crop=False)
+
+                view_records.append(
+                    {
+                        "row": len(view_records),
+                        "emb_row": emb_row,
+                        **base_meta,
+                        **spec.to_dict(),
+                    }
+                )
             t_dec_start = time.perf_counter()
         decode_time_s += time.perf_counter() - t_dec_start
         video_infos.append(vinfo.to_dict())
@@ -114,14 +159,16 @@ def cmd_index(args: argparse.Namespace) -> None:
             f"max_ts_drift={vinfo.max_pos_msec_drift_s:.4f}s)"
         )
 
-    flush_views(global_batch_meta, global_batch_imgs, no_crop=disable_global_crop)
-    flush_views(tile_batch_meta, tile_batch_imgs, no_crop=False)
+    flush_items(global_batch_items, no_crop=disable_global_crop)
+    flush_items(tile_batch_items, no_crop=False)
 
-    if not all_embeddings:
+    if not unique_embeddings:
         raise RuntimeError("No frames were extracted from any input video")
 
-    emb_matrix = np.concatenate(all_embeddings, axis=0).astype(np.float32, copy=False)
+    emb_matrix = np.stack(unique_embeddings, axis=0).astype(np.float32, copy=False)
     total_index_time_s = time.perf_counter() - t_total_start
+    cache_stats = cache.stats.to_dict() if cache is not None else None
+    peak_rss_mb = round(psutil.Process().memory_info().rss / 1e6, 1)
 
     metadata = {
         "schema_version": INDEX_SCHEMA_VERSION,
@@ -143,11 +190,22 @@ def cmd_index(args: argparse.Namespace) -> None:
             "target_fps": args.fps,
             "tiling_mode": args.tiling,
             "global_no_center_crop": disable_global_crop,
+            "adaptive_cache": (
+                {
+                    "enabled": True,
+                    "mean_thresh": args.cache_mean_thresh,
+                    "block_thresh": args.cache_block_thresh,
+                    **cache_stats,
+                }
+                if cache_stats is not None
+                else {"enabled": False}
+            ),
             "method": "single-pass sequential cv2.VideoCapture grab/retrieve",
             "timestamp_source": "CAP_PROP_POS_MSEC when valid and monotonic; else frame_idx / native_fps",
         },
         "environment": {
             "device": str(encoder.device),
+            "num_threads": num_threads,
             "python_version": platform.python_version(),
             "torch_version": torch.__version__,
             "transformers_version": transformers.__version__,
@@ -156,25 +214,30 @@ def cmd_index(args: argparse.Namespace) -> None:
         "stats": {
             "num_videos": len(video_infos),
             "unique_frames_sampled": unique_frames_sampled,
-            "total_views_indexed": int(emb_matrix.shape[0]),
-            "views_per_frame_avg": round(emb_matrix.shape[0] / max(1, unique_frames_sampled), 2),
+            "total_views_mapped": len(view_records),
+            "unique_embeddings_encoded": int(emb_matrix.shape[0]),
+            "views_per_frame_avg": round(len(view_records) / max(1, unique_frames_sampled), 2),
             "storage_dtype": args.dtype,
             "model_load_time_s": round(model_load_time_s, 4),
             "decode_time_s": round(decode_time_s, 4),
+            "cache_check_time_s": round(cache_check_time_s, 4),
             "encode_time_s": round(encode_time_s, 4),
             "index_time_s": round(total_index_time_s, 4),
             "index_time_excl_model_load_s": round(total_index_time_s - model_load_time_s, 4),
+            "rss_end_mb": peak_rss_mb,
         },
         "videos": video_infos,
         "frames": view_records,
     }
 
     size_bytes = save_index(out_dir, emb_matrix, metadata, dtype=args.dtype)
+    reuse_msg = f", reused={cache_stats['reused_views']} ({cache_stats['reuse_ratio']*100:.1f}%)" if cache_stats else ""
     print(
-        f"[index] Saved {emb_matrix.shape[0]} views ({unique_frames_sampled} frames, "
-        f"tiling={args.tiling}, dtype={args.dtype}, no_crop={disable_global_crop}) "
-        f"x {emb_matrix.shape[1]} to {out_dir} ({size_bytes:,} bytes, "
-        f"{total_index_time_s:.2f}s total, {total_index_time_s - model_load_time_s:.2f}s excl. load)"
+        f"[index] Saved {emb_matrix.shape[0]} unique / {len(view_records)} mapped views "
+        f"({unique_frames_sampled} frames, tiling={args.tiling}, dtype={args.dtype}, "
+        f"threads={num_threads}{reuse_msg}) x {emb_matrix.shape[1]} to {out_dir} "
+        f"({size_bytes:,} bytes, {total_index_time_s:.2f}s total, "
+        f"{total_index_time_s - model_load_time_s:.2f}s excl. load)"
     )
 
     if args.metrics_out:
@@ -185,11 +248,13 @@ def cmd_index(args: argparse.Namespace) -> None:
             existing = json.loads(metrics_path.read_text(encoding="utf-8"))
         existing["index"] = {
             **metadata["stats"],
+            "adaptive_cache": cache_stats,
             "index_size_bytes": size_bytes,
             "model_id": encoder.model_id,
             "model_revision": encoder.revision,
             "embedding_dim": encoder.embedding_dim,
             "device": str(encoder.device),
+            "num_threads": num_threads,
             "target_fps": args.fps,
             "tiling_mode": args.tiling,
             "global_no_center_crop": disable_global_crop,
@@ -203,6 +268,7 @@ def cmd_search(args: argparse.Namespace) -> None:
     index_dir = Path(args.index)
     queries_path = Path(args.queries)
     out_path = Path(args.out)
+    num_threads = _configure_threads(args.threads)
 
     t_total_start = time.perf_counter()
 
@@ -250,9 +316,9 @@ def cmd_search(args: argparse.Namespace) -> None:
     total_time_s = time.perf_counter() - t_total_start
     print(
         f"[search] Answered {len(answers)} queries over {len(frame_groups)} frames "
-        f"({bundle.embeddings.shape[0]} views, dtype={bundle.storage_dtype}, "
-        f"global_weight={global_weight}) -> {out_path} "
-        f"(query={query_time_ms:.1f}ms, total={total_time_s:.2f}s)"
+        f"({bundle.embeddings.shape[0]} unique / {len(bundle.metadata['frames'])} mapped views, "
+        f"dtype={bundle.storage_dtype}, global_weight={global_weight}, threads={num_threads}) -> "
+        f"{out_path} (query={query_time_ms:.1f}ms, total={total_time_s:.2f}s)"
     )
 
     if args.diagnostics_out:
@@ -262,7 +328,6 @@ def cmd_search(args: argparse.Namespace) -> None:
 
     warm_stats: dict | None = None
     if args.benchmark_repeats > 0:
-        # Warm-up pass (not included in measurements).
         _ = encoder.encode_texts(texts)
         batch_latencies_ms: list[float] = []
         single_latencies_ms: list[float] = []
@@ -324,11 +389,13 @@ def cmd_search(args: argparse.Namespace) -> None:
             "model_id": encoder.model_id,
             "model_revision": encoder.revision,
             "device": str(encoder.device),
+            "num_threads": num_threads,
             "storage_dtype": bundle.storage_dtype,
             "global_weight": global_weight,
             "index_size_bytes": bundle.size_bytes,
             "frames_searched": len(frame_groups),
-            "views_searched": int(bundle.embeddings.shape[0]),
+            "unique_embeddings_searched": int(bundle.embeddings.shape[0]),
+            "views_mapped": len(bundle.metadata["frames"]),
             "num_queries": len(answers),
             "index_load_time_s": round(index_load_time_s, 4),
             "model_load_time_s": round(model_load_time_s, 4),
@@ -345,13 +412,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_idx = sub.add_parser("index", help="Sample frames/tiles and persist CLIP embeddings.")
+    p_idx = sub.add_parser("index", help="Sample frames/tiles and persist embeddings.")
     p_idx.add_argument("--videos", required=True, help="Directory containing input video files.")
     p_idx.add_argument("--out", required=True, help="Output directory for index files.")
     p_idx.add_argument("--fps", type=float, default=1.0, help="Uniform sampling rate (default: 1.0).")
     p_idx.add_argument("--batch-size", type=int, default=16, help="Image encoding batch size.")
-    p_idx.add_argument("--model", default=DEFAULT_MODEL_ID, help="Hugging Face CLIP model ID.")
+    p_idx.add_argument("--model", default=DEFAULT_MODEL_ID, help="Hugging Face model ID.")
     p_idx.add_argument("--device", default="auto", help="Compute device: auto, cpu, cuda, mps.")
+    p_idx.add_argument("--threads", type=int, default=None, help="CPU threads (default: physical core count).")
     p_idx.add_argument(
         "--tiling",
         default="tiles_3x2",
@@ -367,7 +435,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_idx.add_argument(
         "--center-crop",
         action="store_true",
-        help="Use CLIP's default CenterCrop on the global view (Stage 1 behavior).",
+        help="Use default CenterCrop on the global view (Stage 1 behavior).",
     )
     p_idx.add_argument(
         "--global-weight",
@@ -375,6 +443,15 @@ def build_parser() -> argparse.ArgumentParser:
         default=0.5,
         help="Default fusion weight for global view vs max tile (default: 0.5).",
     )
+    p_idx.add_argument(
+        "--no-adaptive-cache",
+        dest="adaptive_cache",
+        action="store_false",
+        help="Disable adaptive tile reuse & embedding deduplication.",
+    )
+    p_idx.set_defaults(adaptive_cache=True)
+    p_idx.add_argument("--cache-mean-thresh", type=float, default=1.5, help="Adaptive cache mean L1 threshold.")
+    p_idx.add_argument("--cache-block-thresh", type=float, default=6.0, help="Adaptive cache max 8x8 block diff threshold.")
     p_idx.add_argument("--metrics-out", default=None, help="Optional JSON file to record metrics.")
     p_idx.set_defaults(func=cmd_index)
 
@@ -384,6 +461,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_srch.add_argument("--out", required=True, help="Path to output answers.json.")
     p_srch.add_argument("--model", default=None, help="Override model ID (defaults to index metadata).")
     p_srch.add_argument("--device", default="auto", help="Compute device: auto, cpu, cuda, mps.")
+    p_srch.add_argument("--threads", type=int, default=None, help="CPU threads (default: physical core count).")
     p_srch.add_argument(
         "--global-weight",
         type=float,

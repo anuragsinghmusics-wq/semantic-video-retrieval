@@ -1,4 +1,4 @@
-"""Disk-backed embedding index persistence and validation (float16 / float32)."""
+"""Disk-backed embedding index persistence with optional row deduplication (float16/float32)."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import numpy as np
 
 EMBEDDINGS_FILENAME = "embeddings.npy"
 METADATA_FILENAME = "metadata.json"
-INDEX_SCHEMA_VERSION = 2
+INDEX_SCHEMA_VERSION = 3
 
 SUPPORTED_DTYPES = {
     "float16": np.float16,
@@ -20,7 +20,7 @@ SUPPORTED_DTYPES = {
 
 @dataclass
 class IndexBundle:
-    """Loaded frame/view embedding matrix (in float32 for scoring) and metadata."""
+    """Loaded unique embedding matrix (cast to float32 for scoring) and view metadata."""
 
     embeddings: np.ndarray
     metadata: dict
@@ -32,6 +32,30 @@ class IndexBundle:
 def directory_size_bytes(path: Path) -> int:
     """Sum file sizes directly inside a directory."""
     return sum(p.stat().st_size for p in path.rglob("*") if p.is_file())
+
+
+def _validate_frame_emb_rows(frames: list[dict], num_embs: int) -> None:
+    """Validate frame/view metadata references into the embedding matrix.
+
+    Supports both legacy 1:1 indexes (no 'emb_row' key, requiring len(frames) == num_embs)
+    and deduplicated schema v3 indexes (every row specifies 0 <= emb_row < num_embs).
+    """
+    if not frames:
+        raise ValueError("Metadata 'frames' must be non-empty")
+    has_emb_row = any("emb_row" in f for f in frames)
+    if has_emb_row:
+        for i, f in enumerate(frames):
+            if "emb_row" not in f:
+                raise ValueError(f"Mixed emb_row metadata at view index {i}")
+            er = int(f["emb_row"])
+            if not (0 <= er < num_embs):
+                raise ValueError(
+                    f"View {i} references out-of-range emb_row={er} (num_embs={num_embs})"
+                )
+    elif len(frames) != num_embs:
+        raise ValueError(
+            f"Metadata frame/view count ({len(frames)}) != embedding rows ({num_embs})"
+        )
 
 
 def save_index(
@@ -52,25 +76,22 @@ def save_index(
         raise ValueError("Embeddings contain NaN or Inf values")
 
     frames = metadata.get("frames", [])
-    if len(frames) != emb_f32.shape[0]:
-        raise ValueError(
-            f"Metadata frame/view count ({len(frames)}) != embedding rows ({emb_f32.shape[0]})"
-        )
+    _validate_frame_emb_rows(frames, emb_f32.shape[0])
 
     emb_out = emb_f32.astype(SUPPORTED_DTYPES[dtype])
-    meta_out = {**metadata, "storage_dtype": dtype}
+    meta_out = {**metadata, "storage_dtype": dtype, "unique_embeddings": int(emb_f32.shape[0])}
 
     emb_path = out_dir / EMBEDDINGS_FILENAME
     meta_path = out_dir / METADATA_FILENAME
     np.save(emb_path, emb_out)
     with meta_path.open("w", encoding="utf-8") as f:
-        json.dump(meta_out, f, indent=2)
+        json.dump(meta_out, f, separators=(",", ":"))
 
     return directory_size_bytes(out_dir)
 
 
 def load_index(index_dir: Path) -> IndexBundle:
-    """Load and validate an index saved by save_index() (supports schema v1 and v2)."""
+    """Load and validate an index saved by save_index() (supports schemas v1, v2, v3)."""
     if not index_dir.exists() or not index_dir.is_dir():
         raise FileNotFoundError(f"Index directory not found: {index_dir}")
 
@@ -93,10 +114,7 @@ def load_index(index_dir: Path) -> IndexBundle:
         raise ValueError("Loaded embeddings contain NaN or Inf values")
 
     frames = metadata.get("frames", [])
-    if len(frames) != embeddings.shape[0]:
-        raise ValueError(
-            f"Index mismatch: {len(frames)} metadata rows vs {embeddings.shape[0]} embeddings"
-        )
+    _validate_frame_emb_rows(frames, embeddings.shape[0])
 
     expected_dim = metadata.get("embedding_dim")
     if expected_dim is not None and embeddings.shape[1] != expected_dim:
