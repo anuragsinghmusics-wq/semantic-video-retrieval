@@ -1,0 +1,72 @@
+{
+  "orig_q05": {
+    "prompt": "Show a pedestrian walking left across the foreground after the bus and bicycle are gone.",
+    "top1_time_s": 19.0,
+    "top1_score": 0.222,
+    "corr_with_bus": 0.6461,
+    "corr_with_bike": 0.3488,
+    "corr_with_no_neg": 0.2033,
+    "window_means": {
+      "quiet_0_12s": 0.1843,
+      "bus_14_22s": 0.2083,
+      "bike_29_37s": 0.1926,
+      "ped_48_58s": 0.1972
+    }
+  },
+  "no_neg_clause": {
+    "prompt": "Show a pedestrian walking left across the foreground.",
+    "top1_time_s": 52.0,
+    "top1_score": 0.2027,
+    "corr_with_bus": -0.4896,
+    "corr_with_bike": 0.6961,
+    "corr_with_no_neg": 1.0,
+    "window_means": {
+      "quiet_0_12s": 0.1827,
+      "bus_14_22s": 0.178,
+      "bike_29_37s": 0.186,
+      "ped_48_58s": 0.1966
+    }
+  },
+  "ped_simple": {
+    "prompt": "A person walking in a parking lot.",
+    "top1_time_s": 52.0,
+    "top1_score": 0.3061,
+    "corr_with_bus": -0.5495,
+    "corr_with_bike": 0.7416,
+    "corr_with_no_neg": 0.8552,
+    "window_means": {
+      "quiet_0_12s": 0.27,
+      "bus_14_22s": 0.2583,
+      "bike_29_37s": 0.2739,
+      "ped_48_58s": 0.2878
+    }
+  },
+  "bus_only": {
+    "prompt": "A large white bus in a parking lot.",
+    "top1_time_s": 18.0,
+    "top1_score": 0.3212,
+    "corr_with_bus": 1.0,
+    "corr_with_bike": -0.3821,
+    "corr_with_no_neg": -0.4896,
+    "window_means": {
+      "quiet_0_12s": 0.2595,
+      "bus_14_22s": 0.2997,
+      "bike_29_37s": 0.2579,
+      "ped_48_58s": 0.2564
+    }
+  },
+  "bike_only": {
+    "prompt": "Someone riding a bicycle in a parking lot.",
+    "top1_time_s": 34.0,
+    "top1_score": 0.3094,
+    "corr_with_bus": -0.3821,
+    "corr_with_bike": 1.0,
+    "corr_with_no_neg": 0.6961,
+    "window_means": {
+      "quiet_0_12s": 0.2526,
+      "bus_14_22s": 0.2464,
+      "bike_29_37s": 0.2691,
+      "ped_48_58s": 0.2689
+    }
+  }
+}

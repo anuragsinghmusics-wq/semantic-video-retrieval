@@ -1,0 +1,64 @@
+{
+  "index": {
+    "num_videos": 2,
+    "total_frames_sampled": 120,
+    "model_load_time_s": 2.3356,
+    "decode_time_s": 9.5196,
+    "encode_time_s": 13.7027,
+    "index_time_s": 25.81,
+    "index_time_excl_model_load_s": 23.4743,
+    "index_size_bytes": 260194,
+    "model_id": "openai/clip-vit-base-patch32",
+    "model_revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+    "embedding_dim": 512,
+    "device": "cpu",
+    "target_fps": 1.0,
+    "videos": [
+      {
+        "video_id": "V1",
+        "filename": "V1.mp4",
+        "native_fps": 30.0,
+        "frame_count_header": 1800,
+        "frames_decoded": 1800,
+        "frames_sampled": 60,
+        "width": 1920,
+        "height": 1080,
+        "duration_s": 60.0,
+        "max_pos_msec_drift_s": 0.0
+      },
+      {
+        "video_id": "V2",
+        "filename": "V2.mp4",
+        "native_fps": 30.0,
+        "frame_count_header": 1800,
+        "frames_decoded": 1800,
+        "frames_sampled": 60,
+        "width": 1920,
+        "height": 1080,
+        "duration_s": 60.0,
+        "max_pos_msec_drift_s": 0.0
+      }
+    ]
+  },
+  "search": {
+    "model_id": "openai/clip-vit-base-patch32",
+    "model_revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+    "device": "cpu",
+    "index_size_bytes": 260194,
+    "frames_searched": 120,
+    "num_queries": 5,
+    "index_load_time_s": 0.0191,
+    "model_load_time_s": 1.2267,
+    "first_pass_query_ms": 164.349,
+    "total_search_process_s": 1.4112,
+    "warm_latency": {
+      "repeats": 10,
+      "num_queries": 5,
+      "batch_median_ms": 66.018,
+      "batch_mean_ms": 67.372,
+      "per_query_median_ms": 47.319,
+      "per_query_mean_ms": 46.292,
+      "matmul_only_batch_median_ms": 0.0391
+    }
+  }
+}

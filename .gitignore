@@ -1,0 +1,39 @@
+# Original videos and assessment packages (never commit)
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.zip
+*.pdf
+videos/
+stage*_data/
+
+# Generated local index and caches
+index/
+*.npy
+*.npz
+*.faiss
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.cache/
+.hf_cache/
+
+# Environments & secrets
+.venv/
+venv/
+env/
+.env
+.env.*
+*.key
+*.pem
+secrets.*
+
+# OS / IDE / chat logs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
