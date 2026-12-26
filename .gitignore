@@ -11,6 +11,7 @@ stage*_data/
 
 # Generated local index and caches
 index/
+index_*/
 *.npy
 *.npz
 *.faiss

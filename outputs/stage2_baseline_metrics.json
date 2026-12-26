@@ -1,0 +1,88 @@
+{
+  "index": {
+    "num_videos": 4,
+    "total_frames_sampled": 240,
+    "model_load_time_s": 1.6694,
+    "decode_time_s": 21.3713,
+    "encode_time_s": 33.6316,
+    "index_time_s": 57.0943,
+    "index_time_excl_model_load_s": 55.4249,
+    "index_size_bytes": 519295,
+    "model_id": "openai/clip-vit-base-patch32",
+    "model_revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+    "embedding_dim": 512,
+    "device": "cpu",
+    "target_fps": 1.0,
+    "videos": [
+      {
+        "video_id": "V1",
+        "filename": "V1.mp4",
+        "native_fps": 30.0,
+        "frame_count_header": 1800,
+        "frames_decoded": 1800,
+        "frames_sampled": 60,
+        "width": 1920,
+        "height": 1080,
+        "duration_s": 60.0,
+        "max_pos_msec_drift_s": 0.0
+      },
+      {
+        "video_id": "V2",
+        "filename": "V2.mp4",
+        "native_fps": 30.0,
+        "frame_count_header": 1800,
+        "frames_decoded": 1800,
+        "frames_sampled": 60,
+        "width": 1920,
+        "height": 1080,
+        "duration_s": 60.0,
+        "max_pos_msec_drift_s": 0.0
+      },
+      {
+        "video_id": "V3",
+        "filename": "V3.mp4",
+        "native_fps": 30.0,
+        "frame_count_header": 1800,
+        "frames_decoded": 1800,
+        "frames_sampled": 60,
+        "width": 1920,
+        "height": 1080,
+        "duration_s": 60.0,
+        "max_pos_msec_drift_s": 0.0
+      },
+      {
+        "video_id": "V4",
+        "filename": "V4.mp4",
+        "native_fps": 30.0,
+        "frame_count_header": 1800,
+        "frames_decoded": 1800,
+        "frames_sampled": 60,
+        "width": 1920,
+        "height": 1072,
+        "duration_s": 60.0,
+        "max_pos_msec_drift_s": 0.0
+      }
+    ]
+  },
+  "search": {
+    "model_id": "openai/clip-vit-base-patch32",
+    "model_revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+    "device": "cpu",
+    "index_size_bytes": 519295,
+    "frames_searched": 240,
+    "num_queries": 13,
+    "index_load_time_s": 0.0312,
+    "model_load_time_s": 2.0667,
+    "first_pass_query_ms": 362.912,
+    "total_search_process_s": 2.4725,
+    "warm_latency": {
+      "repeats": 10,
+      "num_queries": 13,
+      "batch_median_ms": 323.18,
+      "batch_mean_ms": 322.339,
+      "per_query_median_ms": 66.308,
+      "per_query_mean_ms": 67.164,
+      "matmul_only_batch_median_ms": 0.2122
+    }
+  }
+}

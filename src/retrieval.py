@@ -1,4 +1,4 @@
-"""Query validation and exact cosine-similarity retrieval."""
+"""Query validation and exact cosine-similarity retrieval (single- or multi-view)."""
 
 from __future__ import annotations
 
@@ -41,49 +41,159 @@ def l2_normalize(vectors: np.ndarray) -> np.ndarray:
     return arr / norms
 
 
+def group_views_by_frame(frames: list[dict]) -> list[dict]:
+    """Group view rows sharing (video_id, frame_idx) into frame-level entries.
+
+    Works identically for Stage 1 single-view indexes (1 row/frame) and Stage 2
+    multi-view tiled indexes (global + tile rows/frame).
+    """
+    groups: dict[tuple[str, int], dict] = {}
+    ordered_keys: list[tuple[str, int]] = []
+    for row_idx, meta in enumerate(frames):
+        key = (meta["video_id"], int(meta["frame_idx"]))
+        if key not in groups:
+            groups[key] = {
+                "video_id": meta["video_id"],
+                "frame_idx": int(meta["frame_idx"]),
+                "time_s": float(meta["time_s"]),
+                "global_row": None,
+                "tile_rows": [],
+                "all_rows": [],
+            }
+            ordered_keys.append(key)
+        entry = groups[key]
+        entry["all_rows"].append(row_idx)
+        scale = meta.get("scale", "global")
+        if scale == "global":
+            entry["global_row"] = row_idx
+        else:
+            entry["tile_rows"].append(row_idx)
+
+    return [groups[k] for k in ordered_keys]
+
+
+def score_frames_multiview(
+    sim_matrix: np.ndarray,
+    frames: list[dict],
+    frame_groups: list[dict],
+    global_weight: float = 0.5,
+) -> tuple[np.ndarray, list[list[dict]]]:
+    """Aggregate view cosine similarities [Q, N_views] to frame scores [Q, N_frames].
+
+    For each query and frame:
+        score = global_weight * global_sim + (1 - global_weight) * max_tile_sim
+    When a frame has only one view (no tiles), score equals that view's similarity.
+    """
+    if not (0.0 <= global_weight <= 1.0):
+        raise ValueError(f"global_weight must be in [0, 1], got {global_weight}")
+
+    num_q = sim_matrix.shape[0]
+    num_frames = len(frame_groups)
+    frame_scores = np.empty((num_q, num_frames), dtype=np.float32)
+    evidence: list[list[dict]] = [[] for _ in range(num_q)]
+
+    for fg_idx, grp in enumerate(frame_groups):
+        all_rows = grp["all_rows"]
+        g_row = grp["global_row"]
+        t_rows = grp["tile_rows"]
+
+        if t_rows and g_row is not None:
+            g_scores = sim_matrix[:, g_row]
+            t_mat = sim_matrix[:, t_rows]
+            best_t_pos = np.argmax(t_mat, axis=1)
+            best_t_scores = t_mat[np.arange(num_q), best_t_pos]
+            fused = global_weight * g_scores + (1.0 - global_weight) * best_t_scores
+            frame_scores[:, fg_idx] = fused
+            for q_idx in range(num_q):
+                win_row = t_rows[int(best_t_pos[q_idx])]
+                win_meta = frames[win_row]
+                evidence[q_idx].append(
+                    {
+                        "global_score": round(float(g_scores[q_idx]), 6),
+                        "best_tile_score": round(float(best_t_scores[q_idx]), 6),
+                        "best_tile_id": win_meta.get("tile_id", "tile"),
+                        "best_tile_box_norm": win_meta.get("box_norm"),
+                    }
+                )
+        elif t_rows:
+            t_mat = sim_matrix[:, t_rows]
+            best_t_pos = np.argmax(t_mat, axis=1)
+            best_t_scores = t_mat[np.arange(num_q), best_t_pos]
+            frame_scores[:, fg_idx] = best_t_scores
+            for q_idx in range(num_q):
+                win_row = t_rows[int(best_t_pos[q_idx])]
+                win_meta = frames[win_row]
+                evidence[q_idx].append(
+                    {
+                        "global_score": None,
+                        "best_tile_score": round(float(best_t_scores[q_idx]), 6),
+                        "best_tile_id": win_meta.get("tile_id", "tile"),
+                        "best_tile_box_norm": win_meta.get("box_norm"),
+                    }
+                )
+        else:
+            row_idx = all_rows[0]
+            r_scores = sim_matrix[:, row_idx]
+            frame_scores[:, fg_idx] = r_scores
+            for q_idx in range(num_q):
+                evidence[q_idx].append(
+                    {
+                        "global_score": round(float(r_scores[q_idx]), 6),
+                        "best_tile_score": None,
+                        "best_tile_id": frames[row_idx].get("tile_id", "global"),
+                        "best_tile_box_norm": frames[row_idx].get("box_norm", [0.0, 0.0, 1.0, 1.0]),
+                    }
+                )
+
+    return frame_scores, evidence
+
+
 def rank_queries(
     queries: list[dict[str, str]],
     query_embeddings: np.ndarray,
     frame_embeddings: np.ndarray,
     frames: list[dict],
     top_k: int = 5,
+    global_weight: float = 0.5,
 ) -> tuple[list[dict], list[dict]]:
-    """Compute exact cosine similarity between queries and indexed frames.
-
-    Returns:
-        answers: Required assessment output format (one FOUND item per query).
-        diagnostics: Detailed top-K matches, per-video bests, and score distributions.
-    """
+    """Compute exact cosine similarity between queries and indexed frames/views."""
     q_embs = l2_normalize(query_embeddings)
     f_embs = l2_normalize(frame_embeddings)
     if q_embs.shape[0] != len(queries):
         raise ValueError("Query count does not match query embedding rows")
     if f_embs.shape[0] != len(frames):
-        raise ValueError("Frame count does not match frame embedding rows")
+        raise ValueError("Frame/view count does not match frame embedding rows")
     if q_embs.shape[1] != f_embs.shape[1]:
         raise ValueError(
             f"Embedding dimension mismatch: query={q_embs.shape[1]}, frame={f_embs.shape[1]}"
         )
 
-    sim_matrix = q_embs @ f_embs.T  # Cosine similarity in [-1, 1], shape [Q, N]
-    k = min(max(1, top_k), sim_matrix.shape[1])
+    sim_matrix = q_embs @ f_embs.T  # Cosine similarity in [-1, 1], shape [Q, N_views]
+    frame_groups = group_views_by_frame(frames)
+    frame_scores, evidence = score_frames_multiview(
+        sim_matrix=sim_matrix,
+        frames=frames,
+        frame_groups=frame_groups,
+        global_weight=global_weight,
+    )
+    k = min(max(1, top_k), frame_scores.shape[1])
 
     answers: list[dict] = []
     diagnostics: list[dict] = []
 
     for q_idx, query in enumerate(queries):
-        row_scores = sim_matrix[q_idx]
+        row_scores = frame_scores[q_idx]
         order = np.argsort(-row_scores, kind="stable")
         best_idx = int(order[0])
-        best_frame = frames[best_idx]
+        best_grp = frame_groups[best_idx]
         best_score = float(row_scores[best_idx])
 
         answers.append(
             {
                 "id": query["id"],
                 "status": "FOUND",
-                "video_id": best_frame["video_id"],
-                "time_s": round(float(best_frame["time_s"]), 3),
+                "video_id": best_grp["video_id"],
+                "time_s": round(float(best_grp["time_s"]), 3),
                 "score": round(best_score, 6),
             }
         )
@@ -91,28 +201,30 @@ def rank_queries(
         top_hits = [
             {
                 "rank": rank + 1,
-                "video_id": frames[int(fi)]["video_id"],
-                "frame_idx": int(frames[int(fi)]["frame_idx"]),
-                "time_s": round(float(frames[int(fi)]["time_s"]), 3),
+                "video_id": frame_groups[int(fi)]["video_id"],
+                "frame_idx": int(frame_groups[int(fi)]["frame_idx"]),
+                "time_s": round(float(frame_groups[int(fi)]["time_s"]), 3),
                 "score": round(float(row_scores[int(fi)]), 6),
+                **evidence[q_idx][int(fi)],
             }
             for rank, fi in enumerate(order[:k])
         ]
 
         per_video_best: dict[str, dict] = {}
         for fi in order:
-            fmeta = frames[int(fi)]
-            vid = fmeta["video_id"]
+            grp = frame_groups[int(fi)]
+            vid = grp["video_id"]
             if vid not in per_video_best:
                 per_video_best[vid] = {
                     "video_id": vid,
-                    "time_s": round(float(fmeta["time_s"]), 3),
+                    "time_s": round(float(grp["time_s"]), 3),
                     "score": round(float(row_scores[int(fi)]), 6),
+                    **evidence[q_idx][int(fi)],
                 }
 
         margin_top1_top2 = (
             float(row_scores[int(order[0])] - row_scores[int(order[1])])
-            if sim_matrix.shape[1] >= 2
+            if frame_scores.shape[1] >= 2
             else 0.0
         )
 
@@ -120,7 +232,8 @@ def rank_queries(
             {
                 "id": query["id"],
                 "text": query["text"],
-                "best": answers[-1],
+                "global_weight": global_weight,
+                "best": {**answers[-1], **evidence[q_idx][best_idx]},
                 "margin_top1_top2": round(margin_top1_top2, 6),
                 "score_stats": {
                     "min": round(float(row_scores.min()), 6),

@@ -1,0 +1,73 @@
+{
+  "index": {
+    "num_videos": 4,
+    "unique_frames_sampled": 240,
+    "total_views_indexed": 1680,
+    "views_per_frame_avg": 7.0,
+    "storage_dtype": "float16",
+    "model_load_time_s": 2.151,
+    "decode_time_s": 19.3659,
+    "encode_time_s": 161.104,
+    "index_time_s": 184.2326,
+    "index_time_excl_model_load_s": 182.0816,
+    "index_size_bytes": 2279503,
+    "model_id": "openai/clip-vit-base-patch32",
+    "model_revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+    "embedding_dim": 512,
+    "device": "cpu",
+    "target_fps": 1.0,
+    "tiling_mode": "tiles_3x2",
+    "global_no_center_crop": true,
+    "default_global_weight": 0.5,
+    "videos": [
+      {
+        "video_id": "V1",
+        "filename": "V1.mp4",
+        "native_fps": 30.0,
+        "frame_count_header": 1800,
+        "frames_decoded": 1800,
+        "frames_sampled": 60,
+        "width": 1920,
+        "height": 1080,
+        "duration_s": 60.0,
+        "max_pos_msec_drift_s": 0.0
+      },
+      {
+        "video_id": "V2",
+        "filename": "V2.mp4",
+        "native_fps": 30.0,
+        "frame_count_header": 1800,
+        "frames_decoded": 1800,
+        "frames_sampled": 60,
+        "width": 1920,
+        "height": 1080,
+        "duration_s": 60.0,
+        "max_pos_msec_drift_s": 0.0
+      },
+      {
+        "video_id": "V3",
+        "filename": "V3.mp4",
+        "native_fps": 30.0,
+        "frame_count_header": 1800,
+        "frames_decoded": 1800,
+        "frames_sampled": 60,
+        "width": 1920,
+        "height": 1080,
+        "duration_s": 60.0,
+        "max_pos_msec_drift_s": 0.0
+      },
+      {
+        "video_id": "V4",
+        "filename": "V4.mp4",
+        "native_fps": 30.0,
+        "frame_count_header": 1800,
+        "frames_decoded": 1800,
+        "frames_sampled": 60,
+        "width": 1920,
+        "height": 1072,
+        "duration_s": 60.0,
+        "max_pos_msec_drift_s": 0.0
+      }
+    ]
+  }
+}

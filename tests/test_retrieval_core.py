@@ -63,7 +63,7 @@ class TestRetrievalCore(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as tmp:
             idx_dir = Path(tmp) / "index"
-            size = save_index(idx_dir, embs, metadata)
+            size = save_index(idx_dir, embs, metadata, dtype="float32")
             self.assertGreater(size, 0)
             loaded = load_index(idx_dir)
             np.testing.assert_allclose(loaded.embeddings, embs, atol=1e-6)

@@ -1,0 +1,99 @@
+{
+  "index": {
+    "num_videos": 4,
+    "unique_frames_sampled": 240,
+    "total_views_indexed": 1680,
+    "views_per_frame_avg": 7.0,
+    "storage_dtype": "float16",
+    "model_load_time_s": 0.4949,
+    "decode_time_s": 19.6565,
+    "encode_time_s": 516.268,
+    "index_time_s": 537.9255,
+    "index_time_excl_model_load_s": 537.4306,
+    "index_size_bytes": 3139767,
+    "model_id": "google/siglip-base-patch16-224",
+    "model_revision": "7fd15f0689c79d79e38b1c2e2e2370a7bf2761ed",
+    "embedding_dim": 768,
+    "device": "cpu",
+    "target_fps": 1.0,
+    "tiling_mode": "tiles_3x2",
+    "global_no_center_crop": true,
+    "default_global_weight": 0.5,
+    "videos": [
+      {
+        "video_id": "V1",
+        "filename": "V1.mp4",
+        "native_fps": 30.0,
+        "frame_count_header": 1800,
+        "frames_decoded": 1800,
+        "frames_sampled": 60,
+        "width": 1920,
+        "height": 1080,
+        "duration_s": 60.0,
+        "max_pos_msec_drift_s": 0.0
+      },
+      {
+        "video_id": "V2",
+        "filename": "V2.mp4",
+        "native_fps": 30.0,
+        "frame_count_header": 1800,
+        "frames_decoded": 1800,
+        "frames_sampled": 60,
+        "width": 1920,
+        "height": 1080,
+        "duration_s": 60.0,
+        "max_pos_msec_drift_s": 0.0
+      },
+      {
+        "video_id": "V3",
+        "filename": "V3.mp4",
+        "native_fps": 30.0,
+        "frame_count_header": 1800,
+        "frames_decoded": 1800,
+        "frames_sampled": 60,
+        "width": 1920,
+        "height": 1080,
+        "duration_s": 60.0,
+        "max_pos_msec_drift_s": 0.0
+      },
+      {
+        "video_id": "V4",
+        "filename": "V4.mp4",
+        "native_fps": 30.0,
+        "frame_count_header": 1800,
+        "frames_decoded": 1800,
+        "frames_sampled": 60,
+        "width": 1920,
+        "height": 1072,
+        "duration_s": 60.0,
+        "max_pos_msec_drift_s": 0.0
+      }
+    ]
+  },
+  "search": {
+    "model_id": "google/siglip-base-patch16-224",
+    "model_revision": "7fd15f0689c79d79e38b1c2e2e2370a7bf2761ed",
+    "device": "cpu",
+    "storage_dtype": "float16",
+    "global_weight": 0.5,
+    "index_size_bytes": 3139767,
+    "frames_searched": 240,
+    "views_searched": 1680,
+    "num_queries": 13,
+    "index_load_time_s": 0.0141,
+    "model_load_time_s": 0.3499,
+    "first_pass_query_ms": 1271.118,
+    "total_search_process_s": 1.6378,
+    "warm_latency": {
+      "repeats": 10,
+      "num_queries": 13,
+      "batch_median_ms": 1051.254,
+      "batch_mean_ms": 1096.585,
+      "batch_p95_ms": 1313.258,
+      "per_query_median_ms": 119.045,
+      "per_query_mean_ms": 120.325,
+      "per_query_p95_ms": 137.071,
+      "score_and_fuse_batch_median_ms": 10.6241
+    }
+  }
+}

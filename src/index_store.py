@@ -1,4 +1,4 @@
-"""Disk-backed embedding index persistence and validation."""
+"""Disk-backed embedding index persistence and validation (float16 / float32)."""
 
 from __future__ import annotations
 
@@ -10,17 +10,23 @@ import numpy as np
 
 EMBEDDINGS_FILENAME = "embeddings.npy"
 METADATA_FILENAME = "metadata.json"
-INDEX_SCHEMA_VERSION = 1
+INDEX_SCHEMA_VERSION = 2
+
+SUPPORTED_DTYPES = {
+    "float16": np.float16,
+    "float32": np.float32,
+}
 
 
 @dataclass
 class IndexBundle:
-    """Loaded frame embedding matrix and companion metadata."""
+    """Loaded frame/view embedding matrix (in float32 for scoring) and metadata."""
 
     embeddings: np.ndarray
     metadata: dict
     index_dir: Path
     size_bytes: int
+    storage_dtype: str
 
 
 def directory_size_bytes(path: Path) -> int:
@@ -28,32 +34,43 @@ def directory_size_bytes(path: Path) -> int:
     return sum(p.stat().st_size for p in path.rglob("*") if p.is_file())
 
 
-def save_index(out_dir: Path, embeddings: np.ndarray, metadata: dict) -> int:
-    """Save L2-normalized float32 embeddings and metadata JSON to out_dir."""
+def save_index(
+    out_dir: Path,
+    embeddings: np.ndarray,
+    metadata: dict,
+    dtype: str = "float16",
+) -> int:
+    """Save L2-normalized embeddings (float16 or float32) and metadata JSON."""
+    if dtype not in SUPPORTED_DTYPES:
+        raise ValueError(f"Unsupported storage dtype '{dtype}'. Choose from {sorted(SUPPORTED_DTYPES)}")
+
     out_dir.mkdir(parents=True, exist_ok=True)
-    emb = np.asarray(embeddings, dtype=np.float32)
-    if emb.ndim != 2 or emb.shape[0] == 0:
-        raise ValueError(f"Expected non-empty 2D embeddings array, got shape {emb.shape}")
-    if not np.isfinite(emb).all():
+    emb_f32 = np.asarray(embeddings, dtype=np.float32)
+    if emb_f32.ndim != 2 or emb_f32.shape[0] == 0:
+        raise ValueError(f"Expected non-empty 2D embeddings array, got shape {emb_f32.shape}")
+    if not np.isfinite(emb_f32).all():
         raise ValueError("Embeddings contain NaN or Inf values")
 
     frames = metadata.get("frames", [])
-    if len(frames) != emb.shape[0]:
+    if len(frames) != emb_f32.shape[0]:
         raise ValueError(
-            f"Metadata frame count ({len(frames)}) != embedding rows ({emb.shape[0]})"
+            f"Metadata frame/view count ({len(frames)}) != embedding rows ({emb_f32.shape[0]})"
         )
+
+    emb_out = emb_f32.astype(SUPPORTED_DTYPES[dtype])
+    meta_out = {**metadata, "storage_dtype": dtype}
 
     emb_path = out_dir / EMBEDDINGS_FILENAME
     meta_path = out_dir / METADATA_FILENAME
-    np.save(emb_path, emb)
+    np.save(emb_path, emb_out)
     with meta_path.open("w", encoding="utf-8") as f:
-        json.dump(metadata, f, indent=2)
+        json.dump(meta_out, f, indent=2)
 
     return directory_size_bytes(out_dir)
 
 
 def load_index(index_dir: Path) -> IndexBundle:
-    """Load and validate an index saved by save_index()."""
+    """Load and validate an index saved by save_index() (supports schema v1 and v2)."""
     if not index_dir.exists() or not index_dir.is_dir():
         raise FileNotFoundError(f"Index directory not found: {index_dir}")
 
@@ -64,7 +81,9 @@ def load_index(index_dir: Path) -> IndexBundle:
             f"Incomplete index in {index_dir}: expected {EMBEDDINGS_FILENAME} and {METADATA_FILENAME}"
         )
 
-    embeddings = np.load(emb_path, allow_pickle=False).astype(np.float32, copy=False)
+    raw_emb = np.load(emb_path, allow_pickle=False)
+    storage_dtype = str(raw_emb.dtype)
+    embeddings = raw_emb.astype(np.float32, copy=False)
     with meta_path.open("r", encoding="utf-8") as f:
         metadata = json.load(f)
 
@@ -76,7 +95,7 @@ def load_index(index_dir: Path) -> IndexBundle:
     frames = metadata.get("frames", [])
     if len(frames) != embeddings.shape[0]:
         raise ValueError(
-            f"Index mismatch: {len(frames)} metadata frames vs {embeddings.shape[0]} embeddings"
+            f"Index mismatch: {len(frames)} metadata rows vs {embeddings.shape[0]} embeddings"
         )
 
     expected_dim = metadata.get("embedding_dim")
@@ -96,4 +115,5 @@ def load_index(index_dir: Path) -> IndexBundle:
         metadata=metadata,
         index_dir=index_dir,
         size_bytes=directory_size_bytes(index_dir),
+        storage_dtype=storage_dtype,
     )
