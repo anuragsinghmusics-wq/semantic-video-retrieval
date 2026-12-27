@@ -1,5 +1,11 @@
 # Agent Verification Log
 
+## Stage 4 — Codex
+
+Read the packet and compared both ZIP digests. Retrieved Stage 3 code from e70d84a. Reused the saved SigLIP index and generated previews locally. Inspected frame sequences and tested temporal conditions, posture and interaction cues. Public examples informed development. No hidden evaluation was available.
+
+Changed the suggestion to take the strongest of several independent frames. Prior user-reported top-three verification accepted three of four negatives. In the hallway an isolated peak at 15 s preceded the bend. Used a same-video time constraint and a posture change instead. Accepted a bounded embedding cache subject to exact answer parity. Wrote tests for changed IDs, same-video ordering, onset, reaching and bending. Measured both configurations with the same index.
+
 ## Stage 3 — Checkpoint 3
 
 1. **Instruction**: Label `Q14–Q20` and inspect why the frozen Stage 2.1 retriever fails to separate absent/near-match queries from genuine matches.
@@ -27,3 +33,4 @@
 1. **Instruction**: Build a `transformers 5.3.0` CLIP wrapper and inspect `Q01–Q05` results.
    - **Check run**: `inspect.getsource(CLIPModel.get_image_features)` caught `BaseModelOutputWithPooling`; visual contact sheet review caught title overlap and `Q05` bag-of-nouns failure (`r = +0.6461 → -0.4896` in ablation).
    - **Decision made**: Added `unwrap_feature_tensor()`, fixed contact sheet layout, and preserved honest Stage 1 baseline.
+

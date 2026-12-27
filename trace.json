@@ -1,0 +1,231 @@
+[
+  {
+    "id": "Q01",
+    "video": "V1",
+    "initial_s": 15.0,
+    "anchors": [],
+    "gap": 0.005009159445762634,
+    "foil": 0.0,
+    "subject": "a photo of the indoor waiting area with several rows of benches",
+    "strength": 0.14118757843971252
+  },
+  {
+    "id": "Q02",
+    "video": "V2",
+    "initial_s": 17.0,
+    "anchors": [],
+    "gap": 0.0027276426553726196,
+    "foil": 0.0,
+    "subject": "a photo of a large white bus passing through the foreground of a parking lot",
+    "strength": 0.1655474305152893
+  },
+  {
+    "id": "Q03",
+    "video": "V2",
+    "initial_s": 34.0,
+    "anchors": []
+  },
+  {
+    "id": "Q04",
+    "video": "V1",
+    "initial_s": 10.0,
+    "anchors": [],
+    "gap": 0.013297542929649353,
+    "foil": 0.0,
+    "subject": "a photo of a person seated",
+    "strength": 0.10392576456069946
+  },
+  {
+    "id": "Q05",
+    "video": "V2",
+    "initial_s": 50.0,
+    "anchors": [
+      [
+        "a bus",
+        17.0
+      ],
+      [
+        "a bicycle",
+        31.0
+      ]
+    ]
+  },
+  {
+    "id": "Q06",
+    "video": "V1",
+    "initial_s": 1.0,
+    "anchors": [],
+    "gap": 0.01596023142337799,
+    "foil": 0.0,
+    "subject": "a photo of a camouflage-pattern backpack",
+    "strength": 0.005660381633788347
+  },
+  {
+    "id": "Q07",
+    "video": "V2",
+    "initial_s": 43.0,
+    "anchors": [],
+    "gap": 8.191168308258057e-05,
+    "foil": 0.0067940354347229,
+    "subject": "a photo of a small red fire hydrant",
+    "strength": 0.03421500325202942
+  },
+  {
+    "id": "Q08",
+    "video": "V3",
+    "initial_s": 13.0,
+    "anchors": [],
+    "gap": 0.027140753343701363,
+    "foil": 0.0,
+    "subject": "a photo of the silver drink dispensers",
+    "strength": -0.029133684933185577
+  },
+  {
+    "id": "Q09",
+    "video": "V4",
+    "initial_s": 44.0,
+    "anchors": [],
+    "gap": 0.0028267232701182365,
+    "foil": 0.0,
+    "subject": "a photo of the orange snack packets",
+    "strength": 0.0072201918810606
+  },
+  {
+    "id": "Q10",
+    "video": "V3",
+    "initial_s": 51.0,
+    "anchors": []
+  },
+  {
+    "id": "Q11",
+    "video": "V4",
+    "initial_s": 11.0,
+    "anchors": [
+      [
+        "a person bending down over a bag on the floor",
+        30.0
+      ]
+    ]
+  },
+  {
+    "id": "Q12",
+    "video": "V3",
+    "initial_s": 40.0,
+    "anchors": []
+  },
+  {
+    "id": "Q13",
+    "video": "V4",
+    "initial_s": 0.0,
+    "anchors": []
+  },
+  {
+    "id": "Q14",
+    "video": "V3",
+    "initial_s": 46.0,
+    "anchors": [],
+    "gap": 0.06846357882022858,
+    "foil": 0.0,
+    "subject": "a photo of a cyclist",
+    "strength": 0.029867352917790413
+  },
+  {
+    "id": "Q15",
+    "video": "V1",
+    "initial_s": 12.0,
+    "anchors": [],
+    "gap": 0.007442675530910492,
+    "foil": 0.0,
+    "subject": "a photo of the small freestanding sign",
+    "strength": 0.07490519434213638
+  },
+  {
+    "id": "Q16",
+    "video": "V2",
+    "initial_s": 16.0,
+    "anchors": [],
+    "gap": 0.007285080850124359,
+    "foil": 0.06184607744216919,
+    "subject": "a photo of a bright yellow school bus",
+    "strength": 0.038070157170295715
+  },
+  {
+    "id": "Q17",
+    "video": "V1",
+    "initial_s": 11.0,
+    "anchors": []
+  },
+  {
+    "id": "Q18",
+    "video": "V4",
+    "initial_s": 58.0,
+    "anchors": [],
+    "gap": 0.014578446745872498,
+    "foil": 0.034848008304834366,
+    "subject": "a photo of a bright yellow motorcycle helmet",
+    "strength": -0.021886378526687622
+  },
+  {
+    "id": "Q19",
+    "video": "V4",
+    "initial_s": 44.0,
+    "anchors": [],
+    "gap": 0.016002964228391647,
+    "foil": 0.0,
+    "subject": "a photo of an exchange",
+    "strength": 0.05418708547949791
+  },
+  {
+    "id": "Q20",
+    "video": "V1",
+    "initial_s": 21.0,
+    "anchors": [],
+    "gap": 0.07750476896762848,
+    "foil": 0.03917766362428665,
+    "subject": "a photo of a red bicycle",
+    "strength": -0.019434405490756035
+  },
+  {
+    "id": "Q21",
+    "video": "V2",
+    "initial_s": 51.0,
+    "anchors": [],
+    "gap": 0.014146581292152405,
+    "foil": 0.0,
+    "subject": "a photo of dark clothes, visible to the left of the red suv",
+    "strength": 0.1325715184211731
+  },
+  {
+    "id": "Q22",
+    "video": "V2",
+    "initial_s": 18.0,
+    "anchors": [
+      [
+        "a cyclist riding a bicycle",
+        34.0
+      ]
+    ]
+  },
+  {
+    "id": "Q23",
+    "video": "V4",
+    "initial_s": 15.0,
+    "anchors": [
+      [
+        "a person bending down over a bag on the floor",
+        30.0
+      ]
+    ]
+  },
+  {
+    "id": "Q24",
+    "video": "V3",
+    "initial_s": 46.0,
+    "anchors": [
+      [
+        "a person in light blue at a drinks table",
+        52.0
+      ]
+    ]
+  }
+]

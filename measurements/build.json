@@ -1,0 +1,46 @@
+{
+  "vector_stage": {
+    "num_videos": 4,
+    "unique_frames_sampled": 240,
+    "total_views_mapped": 1680,
+    "unique_embeddings_encoded": 945,
+    "views_per_frame_avg": 7.0,
+    "storage_dtype": "float16",
+    "model_load_time_s": 0.5188,
+    "decode_time_s": 19.7587,
+    "cache_check_time_s": 4.5559,
+    "encode_time_s": 286.804,
+    "index_time_s": 313.0069,
+    "index_time_excl_model_load_s": 312.4881,
+    "rss_end_mb": 1172.1
+  },
+  "environment": {
+    "device": "cpu",
+    "num_threads": 4,
+    "python_version": "3.12.16",
+    "torch_version": "2.10.0+cpu",
+    "transformers_version": "5.3.0",
+    "opencv_version": "5.1.0"
+  },
+  "sampling": {
+    "strategy": "uniform_fps",
+    "target_fps": 1.0,
+    "tiling_mode": "tiles_3x2",
+    "global_no_center_crop": true,
+    "adaptive_cache": {
+      "enabled": true,
+      "mean_thresh": 1.5,
+      "block_thresh": 6.0,
+      "total_views": 1680,
+      "encoded_views": 945,
+      "reused_views": 735,
+      "reuse_ratio": 0.4375
+    },
+    "method": "single-pass sequential cv2.VideoCapture grab/retrieve",
+    "timestamp_source": "CAP_PROP_POS_MSEC when valid and monotonic; else frame_idx / native_fps"
+  },
+  "preview_second_pass_s": 124.92320608900002,
+  "combined_s": 437.930106089,
+  "preview_count": 240,
+  "bytes": 10962639
+}

@@ -1,5 +1,9 @@
 # Changelog
 
+## Stage 4
+
+Added same-video order constraints, preview-based motion scoring and repeated-search benchmarking. See REPORT.md.
+
 ## Checkpoint 3 (Stage 3 — Negative Queries & Two-Phase Verification)
 - Ran frozen Stage 2.1 baseline (`8a9d5f7`) on `V1–V4` and all 20 queries (`Q01–Q20`) before editing code (`outputs/stage3_baseline_*`).
 - Verified visually in footage that `Q15` (sign on left black pole in `V1`), `Q17` (light handbag beside seated person in `V1`), and `Q19` (customer in dark sunglasses exchanging across snack table at `V4@51s`) are genuine `FOUND` queries, while `Q14`, `Q16`, `Q18`, and `Q20` are absent/near-match `NOT_FOUND` negatives.
@@ -16,3 +20,4 @@
 
 ## Checkpoint 1 (Stage 1 — Baseline)
 - Disk-persisted `openai/clip-vit-base-patch32` baseline (`1.0 fps` sequential `grab`/`retrieve`), `transformers` 4.x/5.x compatibility, `Q05` prompt ablation, and contact-sheet fix.
+

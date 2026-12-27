@@ -1,4 +1,4 @@
-"""CLI entry point for semantic video retrieval (Stage 3: Retrieve + Verify / Reject).
+"""CLI entry point for semantic video retrieval (Stage 4 repeated search).
 
 Required commands (unchanged from Checkpoint 1):
     python main.py index --videos videos --out index
@@ -301,7 +301,7 @@ def cmd_index(args: argparse.Namespace) -> None:
         metrics_path.write_text(json.dumps(existing, indent=2), encoding="utf-8")
 
 
-def cmd_search(args: argparse.Namespace) -> None:
+def legacy_search(args: argparse.Namespace) -> None:
     index_dir = Path(args.index)
     queries_path = Path(args.queries)
     out_path = Path(args.out)
@@ -507,6 +507,56 @@ def cmd_search(args: argparse.Namespace) -> None:
         metrics_path.write_text(json.dumps(existing, indent=2), encoding="utf-8")
 
 
+def cmd_search(args):
+    if args.verifier in ("vlm", "none"):
+        return legacy_search(args)
+    from src.temporal import Search
+    start = time.perf_counter()
+    nt = _configure_threads(args.threads)
+    queries = validate_queries(json.loads(Path(args.queries).read_text(encoding="utf-8-sig")))
+    bundle = load_index(Path(args.index))
+    encoder = ClipEncoder(args.model or bundle.metadata["model_id"], args.device)
+    engine = Search(bundle, encoder, args.global_weight, not args.no_text_cache)
+
+    def sync():
+        if encoder.device.type == "cuda":
+            torch.cuda.synchronize()
+        elif encoder.device.type == "mps":
+            torch.mps.synchronize()
+
+    sync()
+    ready = time.perf_counter()
+    timings, answers, details = [], [], []
+    for p in range(1 + args.benchmark_repeats):
+        for i, q in enumerate(queries):
+            sync()
+            t = time.perf_counter()
+            answer, trace = engine.query(q)
+            sync()
+            end = time.perf_counter()
+            if p == 0:
+                if i == 0:
+                    cold = end - start
+                answers.append(answer)
+                details.append(trace)
+            else:
+                if answer != answers[i]:
+                    raise RuntimeError("Repeated answer changed for " + q["id"])
+                timings.append(round((end-t)*1000, 5))
+    metrics = dict(device=str(encoder.device), threads=nt, index_bytes=bundle.size_bytes,
+                   frames=len(engine.frames), cold_to_first_s=cold, setup_s=ready-start,
+                   text_cache=engine.encode.cache_info()._asdict(), warmup_passes=1,
+                   passes=args.benchmark_repeats, query_order=[q["id"] for q in queries],
+                   individual_ms=timings, torch=torch.__version__, platform=platform.platform())
+    if timings:
+        metrics.update(median_ms=float(np.median(timings)), p95_ms=float(np.percentile(timings,95)))
+    for path, data in [(args.out, answers), (args.metrics_out, metrics), (args.diagnostics_out, details)]:
+        if path:
+            Path(path).parent.mkdir(exist_ok=True, parents=True)
+            Path(path).write_text(json.dumps(data, indent=2)+"\n", encoding="utf-8")
+    print(len(answers), "answers", metrics.get("median_ms"), metrics.get("p95_ms"))
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Semantic video retrieval CLI (index once, search separately)."
@@ -550,6 +600,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_srch.add_argument("--diagnostics-out", default=None)
     p_srch.add_argument("--metrics-out", default=None)
     p_srch.add_argument("--benchmark-repeats", type=int, default=0)
+    p_srch.add_argument("--no-text-cache", action="store_true")
     p_srch.set_defaults(func=cmd_search)
 
     return parser
@@ -563,3 +614,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
