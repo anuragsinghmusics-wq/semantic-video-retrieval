@@ -1,23 +1,22 @@
-# Semantic Video Retrieval (Checkpoint 3 — Negative Queries & Verification)
+# Semantic Video Retrieval (Checkpoint 4 — Temporal Reasoning & Repeated-Search Optimization)
 
-Natural-language search over silent video archives using a disk-persisted **two-phase Retrieve → Verify** pipeline (`index` once, `search` separately in a new process, rejecting absent/near-match negative queries with `{"id": ..., "status": "NOT_FOUND"}`).
+Natural-language search over silent video archives using a disk-persisted **Retrieve (SigLIP-B/16-224, `3×2` tiled, adaptive cache) → Temporal Order Scorer → Verify (SmolVLM-256M Yes/No log-odds, FP16 vision-token LRU cache)** pipeline (`index` once, `search` separately in a new process).
 
-> Original MP4 clips and dataset archives are kept outside this repository. Dataset attribution (MEVA, Kitware Inc. & IARPA, CC BY 4.0) is retained with the local clips per `CREDIT.txt`.  
-> Earlier snapshots remain intact in git history: Stage 1 (`0779fa7`), Stage 2c (`8abbf7b`), Stage 2.1 optimized (`8a9d5f7`).
+> Original MP4 clips and dataset archives stay outside this repository. Dataset attribution (MEVA, Kitware Inc. & IARPA, CC BY 4.0) is retained with local clips per `CREDIT.txt`.  
+> Earlier snapshots remain intact in git history: Stage 1 (`0779fa7`), Stage 2c (`8abbf7b`), Stage 2.1 (`8a9d5f7`), Stage 3 (`e70d84a`).  
+> **Full ≤2-page Checkpoint 4 report:** [REPORT.md](REPORT.md)
 
 ## Setup
 
-Tested on Python **3.12.0** (`11th Gen Intel Core i3-1115G4 @ 3.00GHz`, 2 physical / 4 logical cores, `8.27 GB` RAM):
+Tested on Python **3.12.0** (`11th Gen Intel Core i3-1115G4 @ 3.00GHz`, 2 physical / 4 logical cores, `8.27 GB` RAM, CPU-only):
 
 ```bash
 pip install -r requirements.txt
 ```
 
-First run downloads `google/siglip-base-patch16-224` (~813 MB `safetensors`) and `HuggingFaceTB/SmolVLM-256M-Instruct` (~513 MB `safetensors`) into the Hugging Face cache; subsequent runs work offline (`HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1`).
+First run caches `google/siglip-base-patch16-224` (~813 MB) and `HuggingFaceTB/SmolVLM-256M-Instruct` (~513 MB); subsequent runs work offline (`HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1`).
 
 ## Usage (Required Interface — Unchanged)
-
-Run both commands from the repository root with any unseen videos folder and queries JSON:
 
 ```bash
 python main.py index --videos path/to/videos --out index
@@ -25,50 +24,35 @@ python main.py search --index index --queries path/to/queries.json --out answers
 ```
 
 ### Output Schema
-- **Match:** `{"id": "Q15", "status": "FOUND", "video_id": "V1", "time_s": 12.0, "score": 0.12438}`
+- **Match:** `{"id": "Q23", "status": "FOUND", "video_id": "V4", "time_s": 44.0, "score": 0.060911}`
 - **No match:** `{"id": "Q14", "status": "NOT_FOUND"}`
 
-`index/` stores `embeddings.npy` (FP16, `schema_version=3` deduplicated via `AdaptiveTileCache`), compact `metadata.json` (**`1.73 MB`** combined on `V1–V4`), and compact `previews/` (`640×360` Q75 JPEG, ~`9.2 MB` for 240 frames) so `search` verifies raw pixels without needing `--videos`. When searching legacy indexes without `previews/`, `--verifier auto` falls back cleanly to `--verifier none`.
+`index/` stores `embeddings.npy` (FP16, `schema_version=3` deduplicated via `AdaptiveTileCache`), compact `metadata.json` (`1.73 MB` combined on `V1–V4`), and `previews/` (`240` × `640×360` Q75 JPEGs; `10,967,050 B` total). Legacy indexes without `previews/` fall back automatically to `--verifier none`.
 
----
+## Stage 4 Highlights
 
-## Stage 3: Negative-Query Rejection & Calibration
+### 1. Generalizable Temporal Reasoning (`src/temporal.py`)
+Decomposes explicit `after`, `after ... are gone`, and `before` clauses (plus deictic `"there"` resolution to the event's destination NP) into `event` + `anchor` similarity curves over already-indexed embeddings, using archive-level z-scores, strict per-video ordering (`min_gap_s=1.0`), logical `min` across multiple anchors, and clipped satisfaction (`[-2.5, 1.5]`, `alpha=0.20`). Non-temporal queries (`20/24`) pass through untouched.
+- **`Q23` fixed:** baseline returned **`V4 @ 15.0s`** (12 s *before* bending down); Stage 4 returns **`V4 @ 44.0s`** (`anchor@35s`, upright w/ bag on shoulder after `27–35s` bend).
+- **`Q22` improved:** `V2 @ 18.0s` (front edge) → **`V2 @ 20.0s`** (`anchor@34s`, bus dead-center in front of orange lift before cyclist).
+- **`Q05` verified:** `V2 @ 50.0s` (`after_gone`, `bus@19s` & `bike@31s` peaked earlier and departed).
+- **`Q21` / `Q24`:** `V2 @ 51.0s` (spatial left of red SUV) and `V3 @ 46.0s` (`anchor@42s`, light-blue arrived at drinks table).
+- **All 24 public queries:** `20 FOUND`, `4 NOT_FOUND` (`Q13, Q14, Q16, Q20`), zero regressions on `Q01–Q20`.
 
-### 1. Why a Raw Score Threshold Fails (`outputs/stage3_baseline_*`)
-Running the frozen Stage 2.1 retriever (`8a9d5f7`) on `V1–V4` and all **20** queries (`16` present, `4` hard negatives `Q14/Q16/Q18/Q20`) shows **every single negative outscores genuine matches**:
-- Hard negatives: `Q14 = 0.1049` (cyclist in gym), `Q16 = 0.1002` (yellow school bus vs white coach bus), `Q18 = 0.0837` (yellow helmet in hallway), `Q20 = 0.0566` (red bicycle in waiting room).
-- Genuine positives: `Q06 = 0.0103` (camo backpack), `Q19 = 0.0547` (exchange across snack table), `Q07 = 0.0767` (fire hydrant), `Q08 = 0.0794` (silver drink dispensers), `Q17 = 0.0819` (handbag on bench).
+### 2. Repeated-Search Optimization (`src/verifier.py` Vision-Token LRU Cache)
+Profiling showed `SmolVLM-256M`'s vision encoder accounts for **`86.6%`** (`1,649.3 / 1,904.7 ms`) of verification latency. Caching projected FP16 visual tokens `[1, 64, 576]` (`73.7 KB`/frame) keyed **strictly by `(video_id, frame_idx)`** (never query text/answers) yields:
 
-Tuning a raw SigLIP threshold on the calibration split picks `tau = 0.12`, which rejects `4/4` negatives **but destroys `10/16` genuine matches** (`37.5%` recall).
+| Metric (`Q01–Q24`, 1 warm-up + 3 timed passes, `n=72`/arm) | Baseline (cache OFF) | Final (cache ON) | Speedup |
+| :--- | :---: | :---: | :---: |
+| Cold subprocess wall time | `63.49 s` | `57.17 s` | `−6.07 s` proc |
+| Warm verify median / p95 | `2,134.79 ms` / `2,285.57 ms` | **`272.64 ms` / `347.70 ms`** | **`7.83×` median** |
+| Warm end-to-end median / p95 | `2,262.68 ms` / `2,444.64 ms` | **`389.41 ms` / `518.66 ms`** | **`5.81×` med / `4.71×` p95** |
 
-### 2. Two-Phase Architecture (`src/verifier.py`)
-1. **Phase 1 (Retrieve):** `SigLIP-B/16-224` + `tiles_3x2` + `AdaptiveTileCache` finds the top-1 candidate frame from `index/` (`embeddings.npy`), then **frees SigLIP from RAM** (`gc.collect()`).
-2. **Phase 2 (Verify):** `SmolVLM-256M-Instruct` (`d039ab0d4b9311b617e8ffec1d06c8464364aeb3`, `do_image_splitting=False`, `float32`) answers the neutral prompt:
-   > `Is there {query_without_leading_verb} in this image? Answer Yes or No.`
-   Using a **single forward pass** (no decoding loop), it computes the binary **log-odds score** `logsumexp(logit["Yes","yes"]) − logsumexp(logit["No","no"])`. Requests below `tau = -3.95` return `{"id": ..., "status": "NOT_FOUND"}`. No query IDs, video IDs, timestamps, or dataset keywords are hardcoded.
+Numerical parity: `max_abs_logodds_diff = 0.00141`, **`0 / 24` decision flips** (`1.47 MB` cached for `20` unique frames). Caching is disclosed explicitly in [REPORT.md](REPORT.md) and [outputs/stage4_benchmark.json](outputs/stage4_benchmark.json).
 
-### 3. Pre-Registered Calibration vs. Held-Out Split (`outputs/stage3_evaluation.json`)
-- **Calibration set (`8` queries, used to select `tau*`):** `Q01, Q02, Q04, Q06, Q08, Q09` (`POS`) + `Q14, Q16` (`NEG`). Optimal band on `640×360` previews: **`[-4.30, -3.60]`** → midpoint **`tau* = -3.95`**.
-- **Held-out portal set (`12` queries, never touched during tuning):** `Q03, Q05, Q07, Q10, Q11, Q12, Q13, Q15, Q17, Q19` (`POS`) + `Q18, Q20` (`NEG`).
-- **Additional synthetic unseen stress test (`6` absent queries, `outputs/stage3_vlm_syn_check.json`):** police car, skateboard in gym, golden retriever, blue bus near lockers, forklift in waiting room, green umbrella in hallway.
+![Stage 4 Visual Check](outputs/stage4_contact_sheet.png)
 
-| Method | `CALIB (8)` | `HELD-OUT (12)` | `ALL 20` | Synthetic Neg (`6`) |
-| :--- | :---: | :---: | :---: | :---: |
-| **Baseline (no rejection)** | TP `6/6`, TN `0/2` (`BA 0.50`) | TP `10/10`, TN `0/2` (`BA 0.50`) | TP `16/16`, TN `0/4` (`BA 0.50`) | TN `0/6` |
-| **Raw SigLIP threshold** (`tau = 0.12`) | TP `3/6`, TN `2/2` (`BA 0.75`) | TP `3/10`, TN `2/2` (`BA 0.65`) | TP `6/16`, TN `4/4` (`BA 0.688`) | — |
-| **3-rule decomposed SigLIP** *(ablation)* | TP `4/6`, TN `2/2` (`BA 0.83`) | TP `8/10`, TN `2/2` (`BA 0.90`) | TP `12/16`, TN `4/4` | TN `2/6` |
-| **`SmolVLM-256M` log-odds (`tau* = -3.95`)** | **TP `6/6`, TN `2/2` (`BA 1.00`)** | **TP `9/10` (`7/7` aligned*), TN `1/2` (`BA 0.70`)** | **TP `15/16` (`93.8%`), TN `3/4` (`75%`), `BA 0.844`** | **TN `4/6` (`66.7%`)** |
-
-*\*On the 3 held-out Stage-2-misaligned frames (`Q11`: `V1@11s` wrong video, `Q12`: `V3@40s` approaching vs reaching, `Q13`: `V4@0s` seated vs rising), the verifier correctly rejected `Q13` (`-5.091`) — counted honestly above as a query-level FN (`15/16`). `Q18` (`-3.170`, yellow motorcycle helmet in hallway) slipped past `tau* = -3.95` because the helmet/head region is tiny inside a `640×360` full frame; we intentionally did **not** move `tau*` after viewing held-out results.*
-
-### 4. Visual Decision Sheet & Ablation Notes
-- **Decision sheet (green = `FOUND`, red = `NOT_FOUND`):** ![Stage 3 Contact Sheet](outputs/stage3_contact_sheet.png)
-- **Negative result documented:** An earlier strict prompt (*"Check carefully ... every object, color, clothing detail, and action"*) biased `SmolVLM-256M` heavily toward `"No"` (`Q06 = -3.26`, `Q08 = -5.06` vs `Q18 = -0.31`, `outputs/stage3_vlm_probe.json`). Switching to the neutral question flipped separation cleanly (`Q15 = +5.95`, `Q03 = +6.82`, `Q17 = +2.84`, `Q16 = -5.43`, `Q20 = -5.80`, `Q14 = -4.32`).
-- **Saved artifacts:** [stage3_baseline_answers.json](outputs/stage3_baseline_answers.json) · [stage3_answers.json](outputs/stage3_answers.json) · [stage3_diagnostics.json](outputs/stage3_diagnostics.json) · [stage3_evaluation.json](outputs/stage3_evaluation.json) · [stage3_metrics.json](outputs/stage3_metrics.json) · [stage3_vlm_syn_check.json](outputs/stage3_vlm_syn_check.json)
-
-## Cost & Verification
-- **Storage:** `1.73 MB` vector index + `9.24 MB` JPEG previews (`10.97 MB` total `index_stage3/`).
-- **Latency:** Retrieval remains fast (`SigLIP`); `SmolVLM-256M` verification adds `~2.0 s/query` on 2-core CPU (`i3-1115G4`).
-- **Unit tests:** `python -m unittest discover -s tests -v` (`14/14` passing, including [tests/test_stage3.py](tests/test_stage3.py)).
-
-See [CHANGELOG.md](CHANGELOG.md) and [AGENT_LOG.md](AGENT_LOG.md).
+## Key Artifacts & Tests
+- **Report:** [REPORT.md](REPORT.md) · **Log:** [AGENT_LOG.md](AGENT_LOG.md) · **Changes:** [CHANGELOG.md](CHANGELOG.md)
+- **Outputs:** [stage4_answers.json](outputs/stage4_answers.json) · [stage4_baseline_answers.json](outputs/stage4_baseline_answers.json) · [stage4_benchmark.json](outputs/stage4_benchmark.json) · [stage4_diagnostics.json](outputs/stage4_diagnostics.json) · [stage4_metrics.json](outputs/stage4_metrics.json)
+- **Tests:** `python -m unittest discover -s tests -v` (`20/20` passing, `0.200 s`).

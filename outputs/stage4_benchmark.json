@@ -1,0 +1,191 @@
+{
+  "config": {
+    "device": "cpu",
+    "threads": 2,
+    "index_dir": "index_stage3",
+    "num_queries": 24,
+    "warm_passes": 3,
+    "warmup_passes": 1,
+    "threshold": -3.95,
+    "temporal_alpha": 0.2,
+    "temporal_min_gap_s": 1.0,
+    "caching_disclosure": "Final arm caches ONLY frame-keyed SmolVLM projected visual tokens (video_id, frame_idx) -> FP16 [1, 64, 576] (73.7 KB/frame). Query text embeddings, cosine similarity, temporal scoring, and SmolVLM language-model forward passes are computed fresh on every query."
+  },
+  "cold_subprocess": {
+    "baseline_no_cache": {
+      "model_id": "google/siglip-base-patch16-224",
+      "device": "auto",
+      "num_threads": 2,
+      "storage_dtype": "float16",
+      "global_weight": 0.5,
+      "temporal_enabled": true,
+      "temporal_alpha": 0.2,
+      "temporal_min_gap_s": 1.0,
+      "temporal_queries_parsed": 4,
+      "index_size_bytes": 10967050,
+      "frames_searched": 240,
+      "unique_embeddings_searched": 945,
+      "views_mapped": 1680,
+      "num_queries": 24,
+      "index_load_time_s": 0.038,
+      "model_load_time_s": 0.333,
+      "first_pass_retrieval_ms": 3309.019,
+      "total_search_process_s": 51.8571,
+      "verification": {
+        "method": "smolvlm_yesno_logodds",
+        "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+        "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+        "threshold": -3.95,
+        "vlm_load_time_s": 0.9954,
+        "per_query_verify_median_ms": 1940.74,
+        "per_query_verify_p95_ms": 2031.06,
+        "total_verify_s": 46.877,
+        "vision_cache": {
+          "enabled": false,
+          "max_items": 0,
+          "entries": 0,
+          "bytes_cached": 0,
+          "hits": 0,
+          "misses": 0
+        },
+        "found_count": 20,
+        "rejected_count": 4
+      },
+      "peak_rss_mb": 1573.4,
+      "subprocess_wall_s": 63.4878
+    },
+    "final_vision_cache": {
+      "model_id": "google/siglip-base-patch16-224",
+      "device": "auto",
+      "num_threads": 2,
+      "storage_dtype": "float16",
+      "global_weight": 0.5,
+      "temporal_enabled": true,
+      "temporal_alpha": 0.2,
+      "temporal_min_gap_s": 1.0,
+      "temporal_queries_parsed": 4,
+      "index_size_bytes": 10967050,
+      "frames_searched": 240,
+      "unique_embeddings_searched": 945,
+      "views_mapped": 1680,
+      "num_queries": 24,
+      "index_load_time_s": 0.0458,
+      "model_load_time_s": 0.3311,
+      "first_pass_retrieval_ms": 2696.887,
+      "total_search_process_s": 45.7918,
+      "verification": {
+        "method": "smolvlm_yesno_logodds",
+        "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+        "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+        "threshold": -3.95,
+        "vlm_load_time_s": 0.9623,
+        "per_query_verify_median_ms": 1975.14,
+        "per_query_verify_p95_ms": 2209.32,
+        "total_verify_s": 41.5195,
+        "vision_cache": {
+          "enabled": true,
+          "max_items": 256,
+          "entries": 20,
+          "bytes_cached": 1474560,
+          "hits": 4,
+          "misses": 20
+        },
+        "found_count": 20,
+        "rejected_count": 4
+      },
+      "peak_rss_mb": 1572.9,
+      "subprocess_wall_s": 57.1688
+    }
+  },
+  "warm_individual_queries": {
+    "retrieval_shared": {
+      "n": 72,
+      "median_ms": 112.48,
+      "mean_ms": 128.92,
+      "p95_ms": 201.92,
+      "min_ms": 101.31,
+      "max_ms": 269.64
+    },
+    "baseline_verify": {
+      "n": 72,
+      "median_ms": 2134.79,
+      "mean_ms": 2138.66,
+      "p95_ms": 2285.57,
+      "min_ms": 1973.61,
+      "max_ms": 2425.52
+    },
+    "final_verify": {
+      "n": 72,
+      "median_ms": 272.64,
+      "mean_ms": 280.91,
+      "p95_ms": 347.7,
+      "min_ms": 239.04,
+      "max_ms": 382.64
+    },
+    "baseline_end_to_end": {
+      "n": 72,
+      "median_ms": 2262.68,
+      "mean_ms": 2267.58,
+      "p95_ms": 2444.64,
+      "min_ms": 2080.36,
+      "max_ms": 2526.83
+    },
+    "final_end_to_end": {
+      "n": 72,
+      "median_ms": 389.41,
+      "mean_ms": 409.83,
+      "p95_ms": 518.66,
+      "min_ms": 353.74,
+      "max_ms": 618.04
+    },
+    "verify_speedup_median_x": 7.83,
+    "end_to_end_speedup_median_x": 5.81,
+    "end_to_end_speedup_p95_x": 4.71,
+    "pass_totals_s": {
+      "retrieval": [
+        3.092,
+        3.133,
+        3.058
+      ],
+      "baseline_verify": [
+        50.116,
+        51.005,
+        52.863
+      ],
+      "final_verify": [
+        6.564,
+        7.177,
+        6.484
+      ]
+    }
+  },
+  "vision_cache_stats": {
+    "baseline": {
+      "enabled": false,
+      "entries": 0,
+      "bytes_cached": 0,
+      "warmup_hits": 0,
+      "warmup_misses": 0,
+      "warm_passes_hits": 0,
+      "warm_passes_misses": 0
+    },
+    "final": {
+      "enabled": true,
+      "entries": 20,
+      "bytes_cached": 1474560,
+      "warmup_hits": 4,
+      "warmup_misses": 20,
+      "warm_passes_hits": 72,
+      "warm_passes_misses": 0
+    }
+  },
+  "rss_mb": {
+    "baseline_verify_end": 1136.0,
+    "final_verify_end": 1508.1
+  },
+  "parity": {
+    "max_abs_logodds_diff": 0.00141,
+    "mean_abs_logodds_diff": 0.000607,
+    "decision_flips": []
+  }
+}

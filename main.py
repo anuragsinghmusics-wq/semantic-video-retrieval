@@ -1,4 +1,4 @@
-"""CLI entry point for semantic video retrieval (Stage 3: Retrieve + Verify / Reject).
+"""CLI entry point for semantic video retrieval (Stage 4: Temporal + Verified + Optimized).
 
 Required commands (unchanged from Checkpoint 1):
     python main.py index --videos videos --out index
@@ -26,6 +26,7 @@ from src.adaptive_cache import AdaptiveTileCache
 from src.encoder import DEFAULT_MODEL_ID, ClipEncoder
 from src.index_store import INDEX_SCHEMA_VERSION, load_index, save_index
 from src.retrieval import group_views_by_frame, rank_queries, score_frames_multiview, validate_queries
+from src.temporal import group_frame_indices_by_video, parse_temporal_query, score_temporal_query
 from src.tiling import SUPPORTED_TILING_MODES, crop_frame_views
 from src.verifier import (
     DEFAULT_VLM_ID,
@@ -38,8 +39,10 @@ from src.verifier import (
 )
 from src.video_io import iter_sampled_frames, list_videos
 
-# Default calibrated threshold on 640x360 Q75 JPEG previews (selected strictly on CALIB split: band [-4.30, -3.60]).
+# Default calibrated threshold on 640x360 Q75 JPEG previews (selected strictly on Stage 3 CALIB split).
 DEFAULT_VLM_THRESHOLD = -3.95
+DEFAULT_TEMPORAL_ALPHA = 0.20
+DEFAULT_TEMPORAL_MIN_GAP_S = 1.0
 
 
 def _percentile(values: list[float], pct: float) -> float:
@@ -301,6 +304,108 @@ def cmd_index(args: argparse.Namespace) -> None:
         metrics_path.write_text(json.dumps(existing, indent=2), encoding="utf-8")
 
 
+def _retrieve_all_queries(
+    queries: list[dict[str, str]],
+    encoder: ClipEncoder,
+    frame_embeddings: np.ndarray,
+    frames: list[dict],
+    frame_groups: list[dict],
+    by_video: dict[str, list[int]],
+    top_k: int,
+    global_weight: float,
+    use_temporal: bool,
+    temporal_alpha: float,
+    temporal_min_gap_s: float,
+) -> tuple[list[dict], list[dict], list[float]]:
+    """Run Phase-1 retrieval for every query, returning per-query retrieval timings (ms)."""
+    texts = [q["text"] for q in queries]
+    raw_answers, diagnostics = rank_queries(
+        queries=queries,
+        query_embeddings=encoder.encode_texts(texts),
+        frame_embeddings=frame_embeddings,
+        frames=frames,
+        top_k=top_k,
+        global_weight=global_weight,
+    )
+    # Approximate batch share per query for non-temporal queries; exact timed for temporal overrides.
+    per_query_ms: list[float] = [0.0] * len(queries)
+
+    if use_temporal:
+        for idx, q in enumerate(queries):
+            spec = parse_temporal_query(q["text"])
+            if spec.relation == "none":
+                continue
+            t0 = time.perf_counter()
+            t_ans, t_diag = score_temporal_query(
+                spec=spec,
+                encoder=encoder,
+                frame_embeddings=frame_embeddings,
+                frames=frames,
+                frame_groups=frame_groups,
+                by_video=by_video,
+                global_weight=global_weight,
+                alpha=temporal_alpha,
+                min_gap_s=temporal_min_gap_s,
+                top_k=top_k,
+            )
+            per_query_ms[idx] = (time.perf_counter() - t0) * 1000.0
+            t_ans["id"] = q["id"]
+            t_diag["id"] = q["id"]
+            t_diag["text"] = q["text"]
+            t_diag["best"]["id"] = q["id"]
+            raw_answers[idx] = t_ans
+            diagnostics[idx] = t_diag
+
+    return raw_answers, diagnostics, per_query_ms
+
+
+def _retrieve_single_query_timed(
+    q: dict[str, str],
+    encoder: ClipEncoder,
+    frame_embeddings: np.ndarray,
+    frames: list[dict],
+    frame_groups: list[dict],
+    by_video: dict[str, list[int]],
+    top_k: int,
+    global_weight: float,
+    use_temporal: bool,
+    temporal_alpha: float,
+    temporal_min_gap_s: float,
+) -> tuple[dict, dict, float]:
+    """Run and time Phase-1 retrieval for one query individually (no text/result cache)."""
+    t0 = time.perf_counter()
+    spec = parse_temporal_query(q["text"]) if use_temporal else None
+    if spec is not None and spec.relation != "none":
+        ans, diag = score_temporal_query(
+            spec=spec,
+            encoder=encoder,
+            frame_embeddings=frame_embeddings,
+            frames=frames,
+            frame_groups=frame_groups,
+            by_video=by_video,
+            global_weight=global_weight,
+            alpha=temporal_alpha,
+            min_gap_s=temporal_min_gap_s,
+            top_k=top_k,
+        )
+        ans["id"] = q["id"]
+        diag["id"] = q["id"]
+        diag["text"] = q["text"]
+        diag["best"]["id"] = q["id"]
+    else:
+        q_vec = encoder.encode_texts([q["text"]])
+        ans_list, diag_list = rank_queries(
+            queries=[q],
+            query_embeddings=q_vec,
+            frame_embeddings=frame_embeddings,
+            frames=frames,
+            top_k=top_k,
+            global_weight=global_weight,
+        )
+        ans, diag = ans_list[0], diag_list[0]
+    return ans, diag, (time.perf_counter() - t0) * 1000.0
+
+
 def cmd_search(args: argparse.Namespace) -> None:
     index_dir = Path(args.index)
     queries_path = Path(args.queries)
@@ -315,7 +420,6 @@ def cmd_search(args: argparse.Namespace) -> None:
 
     raw_queries = json.loads(queries_path.read_text(encoding="utf-8"))
     queries = validate_queries(raw_queries)
-    texts = [q["text"] for q in queries]
 
     model_id = args.model or bundle.metadata.get("model_id", DEFAULT_MODEL_ID)
     global_weight = (
@@ -334,52 +438,26 @@ def cmd_search(args: argparse.Namespace) -> None:
             f"index dim ({bundle.embeddings.shape[1]})"
         )
 
+    frames = bundle.metadata["frames"]
+    frame_groups = group_views_by_frame(frames)
+    by_video = group_frame_indices_by_video(frame_groups)
+
     t_query = time.perf_counter()
-    query_embs = encoder.encode_texts(texts)
-    raw_answers, diagnostics = rank_queries(
+    raw_answers, diagnostics, _ = _retrieve_all_queries(
         queries=queries,
-        query_embeddings=query_embs,
+        encoder=encoder,
         frame_embeddings=bundle.embeddings,
-        frames=bundle.metadata["frames"],
+        frames=frames,
+        frame_groups=frame_groups,
+        by_video=by_video,
         top_k=args.top_k,
         global_weight=global_weight,
+        use_temporal=args.temporal,
+        temporal_alpha=args.temporal_alpha,
+        temporal_min_gap_s=args.temporal_min_gap,
     )
     query_time_ms = (time.perf_counter() - t_query) * 1000.0
-    frame_groups = group_views_by_frame(bundle.metadata["frames"])
-
-    warm_stats: dict | None = None
-    if args.benchmark_repeats > 0:
-        _ = encoder.encode_texts(texts)
-        batch_latencies_ms: list[float] = []
-        single_latencies_ms: list[float] = []
-        score_latencies_ms: list[float] = []
-        for _ in range(args.benchmark_repeats):
-            t0 = time.perf_counter()
-            q_vec = encoder.encode_texts(texts)
-            t1 = time.perf_counter()
-            sim = q_vec @ bundle.embeddings.T
-            _ = score_frames_multiview(sim, bundle.metadata["frames"], frame_groups, global_weight)
-            t2 = time.perf_counter()
-            batch_latencies_ms.append((t2 - t0) * 1000.0)
-            score_latencies_ms.append((t2 - t1) * 1000.0)
-        for _ in range(args.benchmark_repeats):
-            for txt in texts:
-                t0 = time.perf_counter()
-                q_vec = encoder.encode_texts([txt])
-                sim = q_vec @ bundle.embeddings.T
-                _ = score_frames_multiview(sim, bundle.metadata["frames"], frame_groups, global_weight)
-                single_latencies_ms.append((time.perf_counter() - t0) * 1000.0)
-        warm_stats = {
-            "repeats": args.benchmark_repeats,
-            "num_queries": len(texts),
-            "batch_median_ms": round(statistics.median(batch_latencies_ms), 3),
-            "batch_mean_ms": round(statistics.mean(batch_latencies_ms), 3),
-            "batch_p95_ms": round(_percentile(batch_latencies_ms, 95), 3),
-            "per_query_median_ms": round(statistics.median(single_latencies_ms), 3),
-            "per_query_mean_ms": round(statistics.mean(single_latencies_ms), 3),
-            "per_query_p95_ms": round(_percentile(single_latencies_ms, 95), 3),
-            "score_and_fuse_batch_median_ms": round(statistics.median(score_latencies_ms), 4),
-        }
+    temporal_count = sum(1 for d in diagnostics if "temporal" in d)
 
     # Phase 2: Optional pixel-level negative-query verification (SmolVLM-256M Yes/No log-odds).
     previews_dir = index_dir / PREVIEWS_DIRNAME
@@ -394,6 +472,7 @@ def cmd_search(args: argparse.Namespace) -> None:
 
     verify_stats: dict | None = None
     final_answers = raw_answers
+    vlm_load_s = 0.0
     if use_verifier == "vlm":
         if not previews_dir.exists():
             raise FileNotFoundError(
@@ -405,7 +484,12 @@ def cmd_search(args: argparse.Namespace) -> None:
         gc.collect()
 
         t_vlm_load = time.perf_counter()
-        verifier = SmolVLMVerifier(model_id=args.vlm_model, device=args.device)
+        verifier = SmolVLMVerifier(
+            model_id=args.vlm_model,
+            device=args.device,
+            enable_vision_cache=args.vlm_vision_cache,
+            vision_cache_max_items=args.vlm_cache_max_items,
+        )
         vlm_load_s = time.perf_counter() - t_vlm_load
 
         vlm_latencies_ms: list[float] = []
@@ -416,9 +500,11 @@ def cmd_search(args: argparse.Namespace) -> None:
             prev_path = previews_dir / preview_filename(raw_a["video_id"], frame_idx)
             if not prev_path.exists():
                 raise FileNotFoundError(f"Missing preview frame for verification: {prev_path}")
-            img = Image.open(prev_path).convert("RGB")
+            with Image.open(prev_path) as raw_im:
+                img = raw_im.convert("RGB")
+            cache_key = (raw_a["video_id"], frame_idx)
             t_v0 = time.perf_counter()
-            logodds = verifier.score_match(img, q["text"])
+            logodds = verifier.score_match(img, q["text"], cache_key=cache_key)
             dt_ms = (time.perf_counter() - t_v0) * 1000.0
             vlm_latencies_ms.append(dt_ms)
 
@@ -444,6 +530,7 @@ def cmd_search(args: argparse.Namespace) -> None:
                 "verify_ms": round(dt_ms, 1),
             }
 
+        cache_info = verifier.vision_cache.stats()
         verify_stats = {
             "method": "smolvlm_yesno_logodds",
             "vlm_model": verifier.model_id,
@@ -453,18 +540,18 @@ def cmd_search(args: argparse.Namespace) -> None:
             "per_query_verify_median_ms": round(statistics.median(vlm_latencies_ms), 2),
             "per_query_verify_p95_ms": round(_percentile(vlm_latencies_ms, 95), 2),
             "total_verify_s": round(sum(vlm_latencies_ms) / 1000.0, 4),
+            "vision_cache": cache_info,
             "found_count": len(final_answers) - rejected,
             "rejected_count": rejected,
         }
         print(
-            f"[verify] SmolVLM-256M threshold={args.vlm_threshold}: "
+            f"[verify] SmolVLM-256M threshold={args.vlm_threshold} "
+            f"(vision_cache={args.vlm_vision_cache}, hits={cache_info['hits']}, misses={cache_info['misses']}): "
             f"{verify_stats['found_count']} FOUND, {rejected} NOT_FOUND "
             f"(median={verify_stats['per_query_verify_median_ms']:.0f}ms/query, "
             f"total={verify_stats['total_verify_s']:.2f}s)"
         )
     else:
-        model_rev = encoder.revision
-        dev_str = str(encoder.device)
         verify_stats = {"method": "none", "found_count": len(final_answers), "rejected_count": 0}
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -472,8 +559,8 @@ def cmd_search(args: argparse.Namespace) -> None:
 
     total_time_s = time.perf_counter() - t_total_start
     print(
-        f"[search] Answered {len(final_answers)} queries over {len(frame_groups)} frames "
-        f"({bundle.embeddings.shape[0]} unique / {len(bundle.metadata['frames'])} mapped views, "
+        f"[search] Answered {len(final_answers)} queries ({temporal_count} temporal) over "
+        f"{len(frame_groups)} frames ({bundle.embeddings.shape[0]} unique / {len(frames)} mapped views, "
         f"verifier={use_verifier}) -> {out_path} (retrieval={query_time_ms:.1f}ms, total={total_time_s:.2f}s)"
     )
 
@@ -492,17 +579,21 @@ def cmd_search(args: argparse.Namespace) -> None:
             "num_threads": num_threads,
             "storage_dtype": bundle.storage_dtype,
             "global_weight": global_weight,
+            "temporal_enabled": bool(args.temporal),
+            "temporal_alpha": args.temporal_alpha,
+            "temporal_min_gap_s": args.temporal_min_gap,
+            "temporal_queries_parsed": temporal_count,
             "index_size_bytes": bundle.size_bytes,
             "frames_searched": len(frame_groups),
             "unique_embeddings_searched": int(bundle.embeddings.shape[0]),
-            "views_mapped": len(bundle.metadata["frames"]),
+            "views_mapped": len(frames),
             "num_queries": len(final_answers),
             "index_load_time_s": round(index_load_time_s, 4),
             "model_load_time_s": round(model_load_time_s, 4),
             "first_pass_retrieval_ms": round(query_time_ms, 3),
             "total_search_process_s": round(total_time_s, 4),
-            "warm_retrieval_latency": warm_stats,
             "verification": verify_stats,
+            "peak_rss_mb": round(psutil.Process().memory_info().rss / 1e6, 1),
         }
         metrics_path.write_text(json.dumps(existing, indent=2), encoding="utf-8")
 
@@ -535,7 +626,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_idx.add_argument("--metrics-out", default=None)
     p_idx.set_defaults(func=cmd_index)
 
-    p_srch = sub.add_parser("search", help="Search a persisted index and reject absent queries.")
+    p_srch = sub.add_parser("search", help="Search a persisted index, verify, and handle temporal order.")
     p_srch.add_argument("--index", required=True)
     p_srch.add_argument("--queries", required=True)
     p_srch.add_argument("--out", required=True)
@@ -544,9 +635,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_srch.add_argument("--threads", type=int, default=None)
     p_srch.add_argument("--global-weight", type=float, default=None)
     p_srch.add_argument("--top-k", type=int, default=5)
+    p_srch.add_argument("--no-temporal", dest="temporal", action="store_false")
+    p_srch.set_defaults(temporal=True)
+    p_srch.add_argument("--temporal-alpha", type=float, default=DEFAULT_TEMPORAL_ALPHA)
+    p_srch.add_argument("--temporal-min-gap", type=float, default=DEFAULT_TEMPORAL_MIN_GAP_S)
     p_srch.add_argument("--verifier", default="auto", choices=("auto", "vlm", "none"))
     p_srch.add_argument("--vlm-model", default=DEFAULT_VLM_ID)
     p_srch.add_argument("--vlm-threshold", type=float, default=DEFAULT_VLM_THRESHOLD)
+    p_srch.add_argument("--no-vlm-vision-cache", dest="vlm_vision_cache", action="store_false")
+    p_srch.set_defaults(vlm_vision_cache=True)
+    p_srch.add_argument("--vlm-cache-max-items", type=int, default=256)
     p_srch.add_argument("--diagnostics-out", default=None)
     p_srch.add_argument("--metrics-out", default=None)
     p_srch.add_argument("--benchmark-repeats", type=int, default=0)

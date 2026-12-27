@@ -1,0 +1,43 @@
+{
+  "search": {
+    "model_id": "google/siglip-base-patch16-224",
+    "device": "auto",
+    "num_threads": 2,
+    "storage_dtype": "float16",
+    "global_weight": 0.5,
+    "temporal_enabled": true,
+    "temporal_alpha": 0.2,
+    "temporal_min_gap_s": 1.0,
+    "temporal_queries_parsed": 4,
+    "index_size_bytes": 10967050,
+    "frames_searched": 240,
+    "unique_embeddings_searched": 945,
+    "views_mapped": 1680,
+    "num_queries": 24,
+    "index_load_time_s": 0.038,
+    "model_load_time_s": 0.333,
+    "first_pass_retrieval_ms": 3309.019,
+    "total_search_process_s": 51.8571,
+    "verification": {
+      "method": "smolvlm_yesno_logodds",
+      "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "threshold": -3.95,
+      "vlm_load_time_s": 0.9954,
+      "per_query_verify_median_ms": 1940.74,
+      "per_query_verify_p95_ms": 2031.06,
+      "total_verify_s": 46.877,
+      "vision_cache": {
+        "enabled": false,
+        "max_items": 0,
+        "entries": 0,
+        "bytes_cached": 0,
+        "hits": 0,
+        "misses": 0
+      },
+      "found_count": 20,
+      "rejected_count": 4
+    },
+    "peak_rss_mb": 1573.4
+  }
+}
