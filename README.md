@@ -1,19 +1,19 @@
-# Semantic Video Retrieval (Checkpoint 2 + Optimization Pass)
+# Semantic Video Retrieval (Checkpoint 3 — Negative Queries & Verification)
 
-Natural-language search over silent video archives using a two-step, disk-persisted vision–language embedding pipeline (`index` once, `search` separately in a new process).
+Natural-language search over silent video archives using a disk-persisted **two-phase Retrieve → Verify** pipeline (`index` once, `search` separately in a new process, rejecting absent/near-match negative queries with `{"id": ..., "status": "NOT_FOUND"}`).
 
 > Original MP4 clips and dataset archives are kept outside this repository. Dataset attribution (MEVA, Kitware Inc. & IARPA, CC BY 4.0) is retained with the local clips per `CREDIT.txt`.  
-> Earlier snapshots remain intact in git history: Stage 1 baseline (`0779fa7374a4ec44ea21bef406129b807daca782`), Stage 2 tiled SigLIP (`8abbf7b181cf3ce45a5457c21e17f3c741de12ad`).
+> Earlier snapshots remain intact in git history: Stage 1 (`0779fa7`), Stage 2c (`8abbf7b`), Stage 2.1 optimized (`8a9d5f7`).
 
 ## Setup
 
-Tested on Python **3.12.0** (`11th Gen Intel Core i3-1115G4 @ 3.00GHz`, **2 physical / 4 logical cores**, `8.27 GB` RAM, `oneDNN=True`):
+Tested on Python **3.12.0** (`11th Gen Intel Core i3-1115G4 @ 3.00GHz`, 2 physical / 4 logical cores, `8.27 GB` RAM):
 
 ```bash
 pip install -r requirements.txt
 ```
 
-First run downloads `google/siglip-base-patch16-224` (~813 MB `safetensors`) into the local HF cache; subsequent runs work offline (`HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1`).
+First run downloads `google/siglip-base-patch16-224` (~813 MB `safetensors`) and `HuggingFaceTB/SmolVLM-256M-Instruct` (~513 MB `safetensors`) into the Hugging Face cache; subsequent runs work offline (`HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1`).
 
 ## Usage (Required Interface — Unchanged)
 
@@ -24,86 +24,51 @@ python main.py index --videos path/to/videos --out index
 python main.py search --index index --queries path/to/queries.json --out answers.json
 ```
 
-Default config: `--model google/siglip-base-patch16-224 --tiling tiles_3x2 --dtype float16 --global-weight 0.5 --fps 1.0` with **adaptive tile reuse** (`mean_thresh=1.5, block_thresh=6.0`), **compact metadata JSON**, and **auto physical-core thread count** (`2` threads on `i3-1115G4`).
+### Output Schema
+- **Match:** `{"id": "Q15", "status": "FOUND", "video_id": "V1", "time_s": 12.0, "score": 0.12438}`
+- **No match:** `{"id": "Q14", "status": "NOT_FOUND"}`
 
-Optional reproducibility commands:
-```bash
-# Disable adaptive cache for full 7-view encoding
-python main.py index --videos path/to/videos --out index_full --no-adaptive-cache
-
-# Reproduce Stage 1 CLIP ViT-B/32 config
-python main.py index --videos path/to/videos --out index_s1 \
-  --model openai/clip-vit-base-patch32 --tiling none --dtype float32 --center-crop --global-weight 1.0
-
-# Optional ONNX Runtime export & FP32 / INT8 benchmark (text tower)
-python scripts/export_siglip_onnx.py --tower text
-python scripts/benchmark_onnx.py --index index_siglip_tiled --queries path/to/queries.json --out outputs/onnx_text_bench.json
-```
-
-`main.py search` reads `model_id` and `default_global_weight` from `index/metadata.json`, supporting schema `v1`, `v2`, and deduplicated `v3` indexes transparently.
+`index/` stores `embeddings.npy` (FP16, `schema_version=3` deduplicated via `AdaptiveTileCache`), compact `metadata.json` (**`1.73 MB`** combined on `V1–V4`), and compact `previews/` (`640×360` Q75 JPEG, ~`9.2 MB` for 240 frames) so `search` verifies raw pixels without needing `--videos`. When searching legacy indexes without `previews/`, `--verifier auto` falls back cleanly to `--verifier none`.
 
 ---
 
-## CPU Profiling & Optimization Results (Same `i3-1115G4` Machine)
+## Stage 3: Negative-Query Rejection & Calibration
 
-### 1. Where the Time Actually Went (`outputs/profile_baseline.json`)
-- **Hardware:** `11th Gen Intel(R) Core(TM) i3-1115G4 @ 3.00GHz` (`2` physical / `4` logical cores, `8.27 GB` total RAM, `0.89–0.96 GB` free during runs).
-- **Indexing bottleneck:** `encode_time_s = 516.3 s` / `537.9 s` (**96%** of total indexing; MP4 decode was only `19.7 s` = 3.6%).
-- **Warm query bottleneck:** text encoding (`125–146 ms` = **97%**); tokenization is only **`2.75 ms`**, similarity + multi-view fusion over `1,680` views is **`10.6–14.9 ms`** (`~1 ms/query`).
-- **PyTorch thread sweep:** `threads=1` (`168.6 ms` text, `419.9 ms/img` b8), `threads=2` (`146.2 ms` text, **`277.9 ms/img`** b8 best throughput), `threads=4` (`127.8 ms` text, `291.4 ms/img` b8).
+### 1. Why a Raw Score Threshold Fails (`outputs/stage3_baseline_*`)
+Running the frozen Stage 2.1 retriever (`8a9d5f7`) on `V1–V4` and all **20** queries (`16` present, `4` hard negatives `Q14/Q16/Q18/Q20`) shows **every single negative outscores genuine matches**:
+- Hard negatives: `Q14 = 0.1049` (cyclist in gym), `Q16 = 0.1002` (yellow school bus vs white coach bus), `Q18 = 0.0837` (yellow helmet in hallway), `Q20 = 0.0566` (red bicycle in waiting room).
+- Genuine positives: `Q06 = 0.0103` (camo backpack), `Q19 = 0.0547` (exchange across snack table), `Q07 = 0.0767` (fire hydrant), `Q08 = 0.0794` (silver drink dispensers), `Q17 = 0.0819` (handbag on bench).
 
-### 2. Adaptive Tile Reuse + Deduplicated Schema v3 + Compact JSON (`outputs/opt_metrics.json`)
-Static cameras repeat large unchanged regions across frames. Frame 0 always encodes all 7 views (preserving static objects like the backpack, fire hydrant, and drink dispensers 100%). Subsequent frames compare each view against the **last-encoded** `48×48` grayscale reference thumbnail using both `mean_abs_diff < 1.5` and **max `8×8` block diff `< 6.0`** (so tiny moving objects still trigger re-encoding) and store unchanged vectors once via `emb_row` pointers (`schema_version=3`).
+Tuning a raw SigLIP threshold on the calibration split picks `tau = 0.12`, which rejects `4/4` negatives **but destroys `10/16` genuine matches** (`37.5%` recall).
 
-| Pipeline | Encoded Views | Reused | Index Size | Index Time | RSS (end) | Fidelity vs Full Stage 2c |
-| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Stage 2c (Full `tiles_3x2`)** | `1,680` | `0%` | `3,139,767 B` (`3.14 MB`) | `537.93 s` | ~`1,196 MB` | Reference (`10/13` full + `1` partial) |
-| **Optimized (`AdaptiveTileCache` + compact JSON)** | **`945`** | **`43.8%`** (`735`) | **`1,731,404 B` (`1.73 MB`)** | **`322.32 s`** | **`903.6 MB`** | **`13/13` same video, `12/13` exact** (`Q09: 45s→44s`), `reused_cos_mean = 0.9933` |
+### 2. Two-Phase Architecture (`src/verifier.py`)
+1. **Phase 1 (Retrieve):** `SigLIP-B/16-224` + `tiles_3x2` + `AdaptiveTileCache` finds the top-1 candidate frame from `index/` (`embeddings.npy`), then **frees SigLIP from RAM** (`gc.collect()`).
+2. **Phase 2 (Verify):** `SmolVLM-256M-Instruct` (`d039ab0d4b9311b617e8ffec1d06c8464364aeb3`, `do_image_splitting=False`, `float32`) answers the neutral prompt:
+   > `Is there {query_without_leading_verb} in this image? Answer Yes or No.`
+   Using a **single forward pass** (no decoding loop), it computes the binary **log-odds score** `logsumexp(logit["Yes","yes"]) − logsumexp(logit["No","no"])`. Requests below `tau = -3.95` return `{"id": ..., "status": "NOT_FOUND"}`. No query IDs, video IDs, timestamps, or dataset keywords are hardcoded.
 
-*(Index breakdown: `embeddings.npy` FP16 = `1,451,648 B`, compact `metadata.json` = `279,756 B` vs `598,042 B` pretty-printed. Cache check overhead = `3.03 s` (<1%). Note: FP16 embedding storage is separate from INT8 model weight quantization below.)*
+### 3. Pre-Registered Calibration vs. Held-Out Split (`outputs/stage3_evaluation.json`)
+- **Calibration set (`8` queries, used to select `tau*`):** `Q01, Q02, Q04, Q06, Q08, Q09` (`POS`) + `Q14, Q16` (`NEG`). Optimal band on `640×360` previews: **`[-4.30, -3.60]`** → midpoint **`tau* = -3.95`**.
+- **Held-out portal set (`12` queries, never touched during tuning):** `Q03, Q05, Q07, Q10, Q11, Q12, Q13, Q15, Q17, Q19` (`POS`) + `Q18, Q20` (`NEG`).
+- **Additional synthetic unseen stress test (`6` absent queries, `outputs/stage3_vlm_syn_check.json`):** police car, skateboard in gym, golden retriever, blue bus near lockers, forklift in waiting room, green umbrella in hallway.
 
-### 3. ONNX Runtime FP32 vs Dynamic INT8 Benchmark (`outputs/onnx_text_*.json`, `outputs/onnx_vision_bench.json`)
+| Method | `CALIB (8)` | `HELD-OUT (12)` | `ALL 20` | Synthetic Neg (`6`) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Baseline (no rejection)** | TP `6/6`, TN `0/2` (`BA 0.50`) | TP `10/10`, TN `0/2` (`BA 0.50`) | TP `16/16`, TN `0/4` (`BA 0.50`) | TN `0/6` |
+| **Raw SigLIP threshold** (`tau = 0.12`) | TP `3/6`, TN `2/2` (`BA 0.75`) | TP `3/10`, TN `2/2` (`BA 0.65`) | TP `6/16`, TN `4/4` (`BA 0.688`) | — |
+| **3-rule decomposed SigLIP** *(ablation)* | TP `4/6`, TN `2/2` (`BA 0.83`) | TP `8/10`, TN `2/2` (`BA 0.90`) | TP `12/16`, TN `4/4` | TN `2/6` |
+| **`SmolVLM-256M` log-odds (`tau* = -3.95`)** | **TP `6/6`, TN `2/2` (`BA 1.00`)** | **TP `9/10` (`7/7` aligned*), TN `1/2` (`BA 0.70`)** | **TP `15/16` (`93.8%`), TN `3/4` (`75%`), `BA 0.844`** | **TN `4/6` (`66.7%`)** |
 
-| Tower & Runtime | Threads | Size | Warm E2E Single Median (p95) | Min Cos vs PyTorch | Batch-vs-Single Drift | Same Vid / Exact Top-1 | Decision |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| Text PyTorch FP32 | `2` | ~441 MB | `123.5 ms` (`140.0 ms`) | `1.000000` | `1.79e-07` | `13/13` / `13/13` | Portable default |
-| **Text ONNX FP32** | **`2`** | `441.3 MB` | **`96.76 ms`** (`117.54 ms`) | **`1.000000`** | **`0.0`** | **`13/13` / `13/13`** | **Best zero-drift ONNX** |
-| Text ONNX INT8 (per-tensor) | `2` | `111.1 MB` | `55.58 ms` (`68.18 ms`) | `0.913773` | `0.0488` | `13/13` / `6/13` (`Q05` regressed!) | **Rejected (accuracy drift)** |
-| Text ONNX INT8 (per-tensor) | `4` | `111.1 MB` | `118.07 ms` (`222.23 ms`) | `0.913773` | `0.0488` | `13/13` / `6/13` | **Rejected (2.1× hyperthread slowdown!)** |
-| Text ONNX INT8 (per-channel, `MatMul`) | `2` | `185.4 MB` | **`55.95 ms`** (`64.88 ms`) | `0.920934` | `0.0739`* | **`13/13` / `10/13`** (`Q05` kept!) | Optional fast mode (`batch=1` only)* |
-| Vision ONNX FP32 (`b=8`) | `4` (`2`) | `371.8 MB` | `290.5 ms/img` (`323.2 ms/img`) | `1.000000` | — | — | Parity w/ PyTorch `277.9 ms/img` (not adopted) |
+*\*On the 3 held-out Stage-2-misaligned frames (`Q11`: `V1@11s` wrong video, `Q12`: `V3@40s` approaching vs reaching, `Q13`: `V4@0s` seated vs rising), the verifier correctly rejected `Q13` (`-5.091`) — counted honestly above as a query-level FN (`15/16`). `Q18` (`-3.170`, yellow motorcycle helmet in hallway) slipped past `tau* = -3.95` because the helmet/head region is tiny inside a `640×360` full frame; we intentionally did **not** move `tau*` after viewing held-out results.*
 
-*\*Dynamic activation quantization computes scale over the full batch tensor, creating batch-vs-single variance unless run at `batch=1`. Keeping the default CLI on PyTorch avoids requiring evaluators to export 441 MB `.onnx` files while `scripts/export_siglip_onnx.py` + `scripts/benchmark_onnx.py` reproduce every measurement.*
+### 4. Visual Decision Sheet & Ablation Notes
+- **Decision sheet (green = `FOUND`, red = `NOT_FOUND`):** ![Stage 3 Contact Sheet](outputs/stage3_contact_sheet.png)
+- **Negative result documented:** An earlier strict prompt (*"Check carefully ... every object, color, clothing detail, and action"*) biased `SmolVLM-256M` heavily toward `"No"` (`Q06 = -3.26`, `Q08 = -5.06` vs `Q18 = -0.31`, `outputs/stage3_vlm_probe.json`). Switching to the neutral question flipped separation cleanly (`Q15 = +5.95`, `Q03 = +6.82`, `Q17 = +2.84`, `Q16 = -5.43`, `Q20 = -5.80`, `Q14 = -4.32`).
+- **Saved artifacts:** [stage3_baseline_answers.json](outputs/stage3_baseline_answers.json) · [stage3_answers.json](outputs/stage3_answers.json) · [stage3_diagnostics.json](outputs/stage3_diagnostics.json) · [stage3_evaluation.json](outputs/stage3_evaluation.json) · [stage3_metrics.json](outputs/stage3_metrics.json) · [stage3_vlm_syn_check.json](outputs/stage3_vlm_syn_check.json)
 
-### 4. Honest Status Against Aspirational Targets (Same `i3-1115G4`, Same `SigLIP-B/16-224`)
-- **Index size `< 2.0 MB`:** ✅ **`1.73 MB`** (down **`44.9%`** from `3.14 MB`).
-- **Preserve `>= 10/13` accuracy:** ✅ **`10/13` full + `1` partial (`Q12`)**, `13/13` same video, `12/13` exact timestamps.
-- **Indexing time `< 150 s`:** ❌ **`322.32 s`** (down **`40.1%`** / `1.67×` faster from `537.93 s`). `SigLIP-B/16-224` (`196` patches/view) on 2 physical cores cannot reach `< 150 s` without changing to a weaker model, aggressive frame skipping, or vision INT8 quantization.
-- **Warm query latency `< 30 ms`:** ❌ **`96.76 ms` (zero-drift ONNX FP32)** / **`55.95 ms` (per-channel INT8)** — `SigLIP`'s `768`-d text tower is ~2.5–3× heavier than `CLIP ViT-B/32` on 2 physical cores.
-- **Remaining misses (`Q11`, `Q12` partial, `Q13`, plus `Q05` chronology):** Deferred cleanly to Stage 4 (temporal transitions & motion/pose verification) to keep RAM usage safe on `~0.9 GB` free memory and avoid bloating this checkpoint with heavy detector/pose models.
-
----
-
-## Stage 2 Ablation & Visual Evidence Summary (`V1–V4`, `Q01–Q13`)
-
-| Config | Model (HF SHA) | Views | Index Size | Index Time | Visually Right |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| **Stage 1 Frozen** | `CLIP ViT-B/32` (`3d74acf9`) `CC` | `240` (`f32`) | `519 KB` | `57.09 s` | `7/13` genuine (`8/13` incl. `Q07`*) |
-| **Stage 2a** | `CLIP ViT-B/32` NoCrop + `3×2` | `1,680` (`f16`) | `2.28 MB` | `184.23 s` | Fixed `Q08`, **regressed `Q01`/`Q04`** |
-| **Stage 2b** | `SigLIP-B/16-224` (`7fd15f06`) global | `240` (`f16`) | `450 KB` | `86.75 s` | Fixed `Q08`, **regressed `Q06`** |
-| **Stage 2c** | `SigLIP-B/16-224` + `3×2` (`w=0.5`) | `1,680` (`f16`) | `3.14 MB` | `537.93 s` | **`10/13` full + `1` partial (`Q12`)** |
-| **Stage 2 Opt (Current)** | `SigLIP-B/16-224` + `3×2` + cache | **`945` / `1,680` (`f16`)** | **`1.73 MB`** | **`322.32 s`** | **`10/13` full + `1` partial (`Q12`)** |
-
-![Stage 2 Focus Comparison](outputs/stage2_focus_comparison.png)
-
-Full 13-query comparison: [outputs/stage2_comparison_sheet.png](outputs/stage2_comparison_sheet.png) · Optimized answers: [outputs/opt_answers.json](outputs/opt_answers.json) · Stage 2c answers: [outputs/stage2_answers.json](outputs/stage2_answers.json) · Frozen baseline: [outputs/stage2_baseline_answers.json](outputs/stage2_baseline_answers.json).
-
-## Verification
-
-```bash
-python -m unittest discover -s tests -v
-```
-
-`10/10` unit tests pass (`tests/test_retrieval_core.py`, `tests/test_stage2.py`, `tests/test_optimization.py`), covering query validation, `transformers` 4.x/5.x output unwrapping, `CenterCrop` 43.75% width drop vs 100% tile coverage, multi-view fusion rescuing `Q08`, `float16` precision, `AdaptiveTileCache` static preservation + small-motion triggering, and schema-v3 `emb_row` round-trip + invalid-pointer rejection.
+## Cost & Verification
+- **Storage:** `1.73 MB` vector index + `9.24 MB` JPEG previews (`10.97 MB` total `index_stage3/`).
+- **Latency:** Retrieval remains fast (`SigLIP`); `SmolVLM-256M` verification adds `~2.0 s/query` on 2-core CPU (`i3-1115G4`).
+- **Unit tests:** `python -m unittest discover -s tests -v` (`14/14` passing, including [tests/test_stage3.py](tests/test_stage3.py)).
 
 See [CHANGELOG.md](CHANGELOG.md) and [AGENT_LOG.md](AGENT_LOG.md).

@@ -1,0 +1,31 @@
+{
+  "search": {
+    "model_id": "google/siglip-base-patch16-224",
+    "device": "auto",
+    "num_threads": 2,
+    "storage_dtype": "float16",
+    "global_weight": 0.5,
+    "index_size_bytes": 10967050,
+    "frames_searched": 240,
+    "unique_embeddings_searched": 945,
+    "views_mapped": 1680,
+    "num_queries": 20,
+    "index_load_time_s": 0.0256,
+    "model_load_time_s": 0.4007,
+    "first_pass_retrieval_ms": 2065.631,
+    "total_search_process_s": 44.481,
+    "warm_retrieval_latency": null,
+    "verification": {
+      "method": "smolvlm_yesno_logodds",
+      "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "threshold": -3.95,
+      "vlm_load_time_s": 1.1665,
+      "per_query_verify_median_ms": 1981.02,
+      "per_query_verify_p95_ms": 2341.08,
+      "total_verify_s": 40.521,
+      "found_count": 16,
+      "rejected_count": 4
+    }
+  }
+}

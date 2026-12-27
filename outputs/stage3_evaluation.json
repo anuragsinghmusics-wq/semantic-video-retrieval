@@ -1,0 +1,331 @@
+{
+  "calibration_ids": [
+    "Q01",
+    "Q02",
+    "Q04",
+    "Q06",
+    "Q08",
+    "Q09",
+    "Q14",
+    "Q16"
+  ],
+  "held_out_ids": [
+    "Q03",
+    "Q05",
+    "Q07",
+    "Q10",
+    "Q11",
+    "Q12",
+    "Q13",
+    "Q15",
+    "Q17",
+    "Q18",
+    "Q19",
+    "Q20"
+  ],
+  "neg_ground_truth_ids": [
+    "Q14",
+    "Q16",
+    "Q18",
+    "Q20"
+  ],
+  "stage2_misaligned_frame_ids": [
+    "Q11",
+    "Q12",
+    "Q13"
+  ],
+  "baseline_no_rejection": {
+    "all_20": {
+      "n_pos": 16,
+      "n_neg": 4,
+      "tp": 16,
+      "fn": 0,
+      "tn": 0,
+      "fp": 4,
+      "precision": 0.8,
+      "recall": 1.0,
+      "specificity": 0.0,
+      "balanced_accuracy": 0.5
+    }
+  },
+  "raw_siglip_threshold": {
+    "threshold": 0.12,
+    "optimal_band": [
+      0.105,
+      0.135
+    ],
+    "calib": {
+      "n_pos": 6,
+      "n_neg": 2,
+      "tp": 3,
+      "fn": 3,
+      "tn": 2,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.5,
+      "specificity": 1.0,
+      "balanced_accuracy": 0.75
+    },
+    "held_out": {
+      "n_pos": 10,
+      "n_neg": 2,
+      "tp": 3,
+      "fn": 7,
+      "tn": 2,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.3,
+      "specificity": 1.0,
+      "balanced_accuracy": 0.65
+    },
+    "all_20": {
+      "n_pos": 16,
+      "n_neg": 4,
+      "tp": 6,
+      "fn": 10,
+      "tn": 4,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.375,
+      "specificity": 1.0,
+      "balanced_accuracy": 0.6875
+    }
+  },
+  "smolvlm_yesno_logodds": {
+    "threshold": -3.95,
+    "optimal_band": [
+      -4.3,
+      -3.6
+    ],
+    "calib": {
+      "n_pos": 6,
+      "n_neg": 2,
+      "tp": 6,
+      "fn": 0,
+      "tn": 2,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "specificity": 1.0,
+      "balanced_accuracy": 1.0
+    },
+    "held_out": {
+      "n_pos": 10,
+      "n_neg": 2,
+      "tp": 9,
+      "fn": 1,
+      "tn": 1,
+      "fp": 1,
+      "precision": 0.9,
+      "recall": 0.9,
+      "specificity": 0.5,
+      "balanced_accuracy": 0.7
+    },
+    "held_out_aligned_evidence_only": {
+      "n_pos": 7,
+      "n_neg": 2,
+      "tp": 7,
+      "fn": 0,
+      "tn": 1,
+      "fp": 1,
+      "precision": 0.875,
+      "recall": 1.0,
+      "specificity": 0.5,
+      "balanced_accuracy": 0.75
+    },
+    "all_20": {
+      "n_pos": 16,
+      "n_neg": 4,
+      "tp": 15,
+      "fn": 1,
+      "tn": 3,
+      "fp": 1,
+      "precision": 0.9375,
+      "recall": 0.9375,
+      "specificity": 0.75,
+      "balanced_accuracy": 0.8438
+    }
+  },
+  "per_query": [
+    {
+      "id": "Q01",
+      "text": "Find the indoor waiting area with several rows of benches.",
+      "video_id": "V1",
+      "time_s": 15.0,
+      "siglip_score": 0.138394,
+      "vlm_logodds": 3.4875,
+      "verify_ms": 2268.7
+    },
+    {
+      "id": "Q02",
+      "text": "Show a large white bus passing through the foreground of a parking lot.",
+      "video_id": "V2",
+      "time_s": 17.0,
+      "siglip_score": 0.160266,
+      "vlm_logodds": 0.3798,
+      "verify_ms": 1975.2
+    },
+    {
+      "id": "Q03",
+      "text": "Find someone riding a bicycle between parked cars.",
+      "video_id": "V2",
+      "time_s": 34.0,
+      "siglip_score": 0.135621,
+      "vlm_logodds": 6.8245,
+      "verify_ms": 1913.8
+    },
+    {
+      "id": "Q04",
+      "text": "Find a person seated on a pink or red bench near a window.",
+      "video_id": "V1",
+      "time_s": 10.0,
+      "siglip_score": 0.093527,
+      "vlm_logodds": 0.6888,
+      "verify_ms": 1899.9
+    },
+    {
+      "id": "Q05",
+      "text": "Show a pedestrian walking left across the foreground after the bus and bicycle are gone.",
+      "video_id": "V2",
+      "time_s": 50.0,
+      "siglip_score": 0.116596,
+      "vlm_logodds": -0.047,
+      "verify_ms": 1875.9
+    },
+    {
+      "id": "Q06",
+      "text": "Find a camouflage-pattern backpack resting on a black bench.",
+      "video_id": "V1",
+      "time_s": 1.0,
+      "siglip_score": 0.010275,
+      "vlm_logodds": -3.5785,
+      "verify_ms": 1837.1
+    },
+    {
+      "id": "Q07",
+      "text": "Show a small red fire hydrant on grass at the edge of a parking lot.",
+      "video_id": "V2",
+      "time_s": 43.0,
+      "siglip_score": 0.076747,
+      "vlm_logodds": -2.4451,
+      "verify_ms": 1965.4
+    },
+    {
+      "id": "Q08",
+      "text": "Find the silver drink dispensers on a table near the gym bleachers.",
+      "video_id": "V3",
+      "time_s": 13.0,
+      "siglip_score": 0.079402,
+      "vlm_logodds": -1.9856,
+      "verify_ms": 1875.2
+    },
+    {
+      "id": "Q09",
+      "text": "Find the orange snack packets on a folding table near lockers.",
+      "video_id": "V4",
+      "time_s": 44.0,
+      "siglip_score": 0.135409,
+      "vlm_logodds": -3.1209,
+      "verify_ms": 1944.7
+    },
+    {
+      "id": "Q10",
+      "text": "Show a person in a red top standing on the wooden gym floor to the left of the entire block of chairs.",
+      "video_id": "V3",
+      "time_s": 51.0,
+      "siglip_score": 0.149147,
+      "vlm_logodds": -1.1618,
+      "verify_ms": 1986.9
+    },
+    {
+      "id": "Q11",
+      "text": "Find a person in a black jacket, green shoes and a high bun bending over a bag on the floor.",
+      "video_id": "V1",
+      "time_s": 11.0,
+      "siglip_score": 0.074446,
+      "vlm_logodds": -1.7029,
+      "verify_ms": 1994.2
+    },
+    {
+      "id": "Q12",
+      "text": "Find someone in light blue reaching toward the drinks on the table next to the gym bleachers.",
+      "video_id": "V3",
+      "time_s": 40.0,
+      "siglip_score": 0.114296,
+      "vlm_logodds": -2.203,
+      "verify_ms": 1857.4
+    },
+    {
+      "id": "Q13",
+      "text": "Find a person in a blue shirt getting up from the chair behind the snack table.",
+      "video_id": "V4",
+      "time_s": 0.0,
+      "siglip_score": 0.082296,
+      "vlm_logodds": -5.0907,
+      "verify_ms": 1925.7
+    },
+    {
+      "id": "Q14",
+      "text": "Show a cyclist riding across the wooden floor of the gym.",
+      "video_id": "V3",
+      "time_s": 46.0,
+      "siglip_score": 0.104907,
+      "vlm_logodds": -4.3158,
+      "verify_ms": 1970.6
+    },
+    {
+      "id": "Q15",
+      "text": "Show the small freestanding sign on a slim black pole beside the pale wall in the waiting room.",
+      "video_id": "V1",
+      "time_s": 12.0,
+      "siglip_score": 0.124432,
+      "vlm_logodds": 5.9485,
+      "verify_ms": 1891.7
+    },
+    {
+      "id": "Q16",
+      "text": "Find a bright yellow school bus driving past the parked cars.",
+      "video_id": "V2",
+      "time_s": 16.0,
+      "siglip_score": 0.1002,
+      "vlm_logodds": -5.4334,
+      "verify_ms": 1979.1
+    },
+    {
+      "id": "Q17",
+      "text": "Show a light-colored handbag on a black bench beside a seated person wearing a light top.",
+      "video_id": "V1",
+      "time_s": 11.0,
+      "siglip_score": 0.081942,
+      "vlm_logodds": 2.8398,
+      "verify_ms": 2248.5
+    },
+    {
+      "id": "Q18",
+      "text": "Find a person in the locker-lined hallway wearing a bright yellow motorcycle helmet.",
+      "video_id": "V4",
+      "time_s": 58.0,
+      "siglip_score": 0.083733,
+      "vlm_logodds": -3.1703,
+      "verify_ms": 2277.8
+    },
+    {
+      "id": "Q19",
+      "text": "Show an exchange across the snack table as the customer in dark sunglasses reaches toward the seller.",
+      "video_id": "V4",
+      "time_s": 44.0,
+      "siglip_score": 0.054706,
+      "vlm_logodds": 0.4177,
+      "verify_ms": 2249.3
+    },
+    {
+      "id": "Q20",
+      "text": "Find a red bicycle parked beside the pink bench in the waiting room.",
+      "video_id": "V1",
+      "time_s": 21.0,
+      "siglip_score": 0.056615,
+      "vlm_logodds": -5.7991,
+      "verify_ms": 2164.7
+    }
+  ]
+}

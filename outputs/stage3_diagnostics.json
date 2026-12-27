@@ -1,0 +1,3542 @@
+[
+  {
+    "id": "Q01",
+    "text": "Find the indoor waiting area with several rows of benches.",
+    "global_weight": 0.5,
+    "best": {
+      "id": "Q01",
+      "status": "FOUND",
+      "video_id": "V1",
+      "time_s": 15.0,
+      "score": 0.138394,
+      "global_score": 0.136813,
+      "best_tile_score": 0.139974,
+      "best_tile_id": "r0c2",
+      "best_tile_box_norm": [
+        0.6344,
+        0.0,
+        1.0,
+        0.65
+      ]
+    },
+    "margin_top1_top2": 0.000254,
+    "score_stats": {
+      "min": 0.003349,
+      "mean": 0.070777,
+      "std": 0.043141,
+      "max": 0.138394
+    },
+    "per_video_best": {
+      "V1": {
+        "video_id": "V1",
+        "time_s": 15.0,
+        "score": 0.138394,
+        "global_score": 0.136813,
+        "best_tile_score": 0.139974,
+        "best_tile_id": "r0c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.0,
+          1.0,
+          0.65
+        ]
+      },
+      "V4": {
+        "video_id": "V4",
+        "time_s": 0.0,
+        "score": 0.084743,
+        "global_score": 0.086123,
+        "best_tile_score": 0.083363,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      "V3": {
+        "video_id": "V3",
+        "time_s": 25.0,
+        "score": 0.068068,
+        "global_score": 0.057252,
+        "best_tile_score": 0.078884,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      "V2": {
+        "video_id": "V2",
+        "time_s": 22.0,
+        "score": 0.019147,
+        "global_score": 0.019868,
+        "best_tile_score": 0.018427,
+        "best_tile_id": "r0c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.0,
+          1.0,
+          0.65
+        ]
+      }
+    },
+    "top_k": [
+      {
+        "rank": 1,
+        "video_id": "V1",
+        "frame_idx": 450,
+        "time_s": 15.0,
+        "score": 0.138394,
+        "global_score": 0.136813,
+        "best_tile_score": 0.139974,
+        "best_tile_id": "r0c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.0,
+          1.0,
+          0.65
+        ]
+      },
+      {
+        "rank": 2,
+        "video_id": "V1",
+        "frame_idx": 420,
+        "time_s": 14.0,
+        "score": 0.13814,
+        "global_score": 0.140218,
+        "best_tile_score": 0.136061,
+        "best_tile_id": "r0c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.0,
+          1.0,
+          0.65
+        ]
+      },
+      {
+        "rank": 3,
+        "video_id": "V1",
+        "frame_idx": 660,
+        "time_s": 22.0,
+        "score": 0.136692,
+        "global_score": 0.134655,
+        "best_tile_score": 0.138729,
+        "best_tile_id": "r0c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.0,
+          0.6828,
+          0.65
+        ]
+      },
+      {
+        "rank": 4,
+        "video_id": "V1",
+        "frame_idx": 690,
+        "time_s": 23.0,
+        "score": 0.136238,
+        "global_score": 0.138966,
+        "best_tile_score": 0.133509,
+        "best_tile_id": "r0c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.0,
+          1.0,
+          0.65
+        ]
+      },
+      {
+        "rank": 5,
+        "video_id": "V1",
+        "frame_idx": 720,
+        "time_s": 24.0,
+        "score": 0.135639,
+        "global_score": 0.138966,
+        "best_tile_score": 0.132311,
+        "best_tile_id": "r0c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.0,
+          0.6828,
+          0.65
+        ]
+      }
+    ],
+    "verification": {
+      "method": "smolvlm_yesno_logodds",
+      "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "threshold": -3.95,
+      "logodds": 3.4875,
+      "decision": "FOUND",
+      "verify_ms": 2111.2
+    }
+  },
+  {
+    "id": "Q02",
+    "text": "Show a large white bus passing through the foreground of a parking lot.",
+    "global_weight": 0.5,
+    "best": {
+      "id": "Q02",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 17.0,
+      "score": 0.160266,
+      "global_score": 0.166677,
+      "best_tile_score": 0.153856,
+      "best_tile_id": "r1c0",
+      "best_tile_box_norm": [
+        0.0,
+        0.35,
+        0.3656,
+        1.0
+      ]
+    },
+    "margin_top1_top2": 0.005119,
+    "score_stats": {
+      "min": -0.053635,
+      "mean": 0.007237,
+      "std": 0.054314,
+      "max": 0.160266
+    },
+    "per_video_best": {
+      "V2": {
+        "video_id": "V2",
+        "time_s": 17.0,
+        "score": 0.160266,
+        "global_score": 0.166677,
+        "best_tile_score": 0.153856,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      "V3": {
+        "video_id": "V3",
+        "time_s": 53.0,
+        "score": -0.00291,
+        "global_score": -0.012096,
+        "best_tile_score": 0.006275,
+        "best_tile_id": "r0c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.0,
+          0.6828,
+          0.65
+        ]
+      },
+      "V1": {
+        "video_id": "V1",
+        "time_s": 4.0,
+        "score": -0.003523,
+        "global_score": -0.019923,
+        "best_tile_score": 0.012877,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      "V4": {
+        "video_id": "V4",
+        "time_s": 16.0,
+        "score": -0.039741,
+        "global_score": -0.066595,
+        "best_tile_score": -0.012887,
+        "best_tile_id": "r0c2",
+        "best_tile_box_norm": [
+          0.637,
+          0.0,
+          1.0,
+          0.6502
+        ]
+      }
+    },
+    "top_k": [
+      {
+        "rank": 1,
+        "video_id": "V2",
+        "frame_idx": 510,
+        "time_s": 17.0,
+        "score": 0.160266,
+        "global_score": 0.166677,
+        "best_tile_score": 0.153856,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      {
+        "rank": 2,
+        "video_id": "V2",
+        "frame_idx": 600,
+        "time_s": 20.0,
+        "score": 0.155147,
+        "global_score": 0.158507,
+        "best_tile_score": 0.151787,
+        "best_tile_id": "r0c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.0,
+          1.0,
+          0.65
+        ]
+      },
+      {
+        "rank": 3,
+        "video_id": "V2",
+        "frame_idx": 630,
+        "time_s": 21.0,
+        "score": 0.152874,
+        "global_score": 0.134517,
+        "best_tile_score": 0.171231,
+        "best_tile_id": "r0c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.0,
+          1.0,
+          0.65
+        ]
+      },
+      {
+        "rank": 4,
+        "video_id": "V2",
+        "frame_idx": 570,
+        "time_s": 19.0,
+        "score": 0.152036,
+        "global_score": 0.167364,
+        "best_tile_score": 0.136707,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      {
+        "rank": 5,
+        "video_id": "V2",
+        "frame_idx": 540,
+        "time_s": 18.0,
+        "score": 0.145993,
+        "global_score": 0.160847,
+        "best_tile_score": 0.13114,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      }
+    ],
+    "verification": {
+      "method": "smolvlm_yesno_logodds",
+      "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "threshold": -3.95,
+      "logodds": 0.3798,
+      "decision": "FOUND",
+      "verify_ms": 1905.8
+    }
+  },
+  {
+    "id": "Q03",
+    "text": "Find someone riding a bicycle between parked cars.",
+    "global_weight": 0.5,
+    "best": {
+      "id": "Q03",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 34.0,
+      "score": 0.135621,
+      "global_score": 0.118133,
+      "best_tile_score": 0.153108,
+      "best_tile_id": "r1c1",
+      "best_tile_box_norm": [
+        0.3172,
+        0.35,
+        0.6828,
+        1.0
+      ]
+    },
+    "margin_top1_top2": 0.002027,
+    "score_stats": {
+      "min": -0.034709,
+      "mean": 0.01824,
+      "std": 0.049132,
+      "max": 0.135621
+    },
+    "per_video_best": {
+      "V2": {
+        "video_id": "V2",
+        "time_s": 34.0,
+        "score": 0.135621,
+        "global_score": 0.118133,
+        "best_tile_score": 0.153108,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      "V1": {
+        "video_id": "V1",
+        "time_s": 1.0,
+        "score": 0.018904,
+        "global_score": 0.006789,
+        "best_tile_score": 0.031019,
+        "best_tile_id": "r1c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.35,
+          1.0,
+          1.0
+        ]
+      },
+      "V4": {
+        "video_id": "V4",
+        "time_s": 0.0,
+        "score": -0.000665,
+        "global_score": -0.012218,
+        "best_tile_score": 0.010888,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.3498,
+          0.363,
+          1.0
+        ]
+      },
+      "V3": {
+        "video_id": "V3",
+        "time_s": 46.0,
+        "score": -0.024959,
+        "global_score": -0.037873,
+        "best_tile_score": -0.012046,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      }
+    },
+    "top_k": [
+      {
+        "rank": 1,
+        "video_id": "V2",
+        "frame_idx": 1020,
+        "time_s": 34.0,
+        "score": 0.135621,
+        "global_score": 0.118133,
+        "best_tile_score": 0.153108,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      {
+        "rank": 2,
+        "video_id": "V2",
+        "frame_idx": 1050,
+        "time_s": 35.0,
+        "score": 0.133594,
+        "global_score": 0.115515,
+        "best_tile_score": 0.151672,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      {
+        "rank": 3,
+        "video_id": "V2",
+        "frame_idx": 990,
+        "time_s": 33.0,
+        "score": 0.131368,
+        "global_score": 0.109288,
+        "best_tile_score": 0.153449,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      {
+        "rank": 4,
+        "video_id": "V2",
+        "frame_idx": 960,
+        "time_s": 32.0,
+        "score": 0.117978,
+        "global_score": 0.115314,
+        "best_tile_score": 0.120642,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      {
+        "rank": 5,
+        "video_id": "V2",
+        "frame_idx": 930,
+        "time_s": 31.0,
+        "score": 0.115131,
+        "global_score": 0.107026,
+        "best_tile_score": 0.123236,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      }
+    ],
+    "verification": {
+      "method": "smolvlm_yesno_logodds",
+      "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "threshold": -3.95,
+      "logodds": 6.8245,
+      "decision": "FOUND",
+      "verify_ms": 1961.5
+    }
+  },
+  {
+    "id": "Q04",
+    "text": "Find a person seated on a pink or red bench near a window.",
+    "global_weight": 0.5,
+    "best": {
+      "id": "Q04",
+      "status": "FOUND",
+      "video_id": "V1",
+      "time_s": 10.0,
+      "score": 0.093527,
+      "global_score": 0.078737,
+      "best_tile_score": 0.108318,
+      "best_tile_id": "r0c1",
+      "best_tile_box_norm": [
+        0.3172,
+        0.0,
+        0.6828,
+        0.65
+      ]
+    },
+    "margin_top1_top2": 0.002432,
+    "score_stats": {
+      "min": 0.008723,
+      "mean": 0.037389,
+      "std": 0.028437,
+      "max": 0.093527
+    },
+    "per_video_best": {
+      "V1": {
+        "video_id": "V1",
+        "time_s": 10.0,
+        "score": 0.093527,
+        "global_score": 0.078737,
+        "best_tile_score": 0.108318,
+        "best_tile_id": "r0c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.0,
+          0.6828,
+          0.65
+        ]
+      },
+      "V3": {
+        "video_id": "V3",
+        "time_s": 1.0,
+        "score": 0.037524,
+        "global_score": 0.015446,
+        "best_tile_score": 0.059602,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      "V4": {
+        "video_id": "V4",
+        "time_s": 0.0,
+        "score": 0.024961,
+        "global_score": 0.012465,
+        "best_tile_score": 0.037458,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      "V2": {
+        "video_id": "V2",
+        "time_s": 19.0,
+        "score": 0.02454,
+        "global_score": -0.002322,
+        "best_tile_score": 0.051402,
+        "best_tile_id": "r0c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.0,
+          0.3656,
+          0.65
+        ]
+      }
+    },
+    "top_k": [
+      {
+        "rank": 1,
+        "video_id": "V1",
+        "frame_idx": 300,
+        "time_s": 10.0,
+        "score": 0.093527,
+        "global_score": 0.078737,
+        "best_tile_score": 0.108318,
+        "best_tile_id": "r0c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.0,
+          0.6828,
+          0.65
+        ]
+      },
+      {
+        "rank": 2,
+        "video_id": "V1",
+        "frame_idx": 450,
+        "time_s": 15.0,
+        "score": 0.091095,
+        "global_score": 0.082229,
+        "best_tile_score": 0.099962,
+        "best_tile_id": "r0c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.0,
+          0.6828,
+          0.65
+        ]
+      },
+      {
+        "rank": 3,
+        "video_id": "V1",
+        "frame_idx": 390,
+        "time_s": 13.0,
+        "score": 0.090949,
+        "global_score": 0.080716,
+        "best_tile_score": 0.101183,
+        "best_tile_id": "r0c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.0,
+          0.6828,
+          0.65
+        ]
+      },
+      {
+        "rank": 4,
+        "video_id": "V1",
+        "frame_idx": 360,
+        "time_s": 12.0,
+        "score": 0.090872,
+        "global_score": 0.078127,
+        "best_tile_score": 0.103616,
+        "best_tile_id": "r0c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.0,
+          0.6828,
+          0.65
+        ]
+      },
+      {
+        "rank": 5,
+        "video_id": "V1",
+        "frame_idx": 120,
+        "time_s": 4.0,
+        "score": 0.09044,
+        "global_score": 0.071213,
+        "best_tile_score": 0.109667,
+        "best_tile_id": "r0c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.0,
+          0.6828,
+          0.65
+        ]
+      }
+    ],
+    "verification": {
+      "method": "smolvlm_yesno_logodds",
+      "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "threshold": -3.95,
+      "logodds": 0.6888,
+      "decision": "FOUND",
+      "verify_ms": 1991.8
+    }
+  },
+  {
+    "id": "Q05",
+    "text": "Show a pedestrian walking left across the foreground after the bus and bicycle are gone.",
+    "global_weight": 0.5,
+    "best": {
+      "id": "Q05",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 50.0,
+      "score": 0.116596,
+      "global_score": 0.112815,
+      "best_tile_score": 0.120377,
+      "best_tile_id": "r1c1",
+      "best_tile_box_norm": [
+        0.3172,
+        0.35,
+        0.6828,
+        1.0
+      ]
+    },
+    "margin_top1_top2": 0.00254,
+    "score_stats": {
+      "min": 0.000646,
+      "mean": 0.044348,
+      "std": 0.033211,
+      "max": 0.116596
+    },
+    "per_video_best": {
+      "V2": {
+        "video_id": "V2",
+        "time_s": 50.0,
+        "score": 0.116596,
+        "global_score": 0.112815,
+        "best_tile_score": 0.120377,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      "V1": {
+        "video_id": "V1",
+        "time_s": 0.0,
+        "score": 0.047975,
+        "global_score": 0.035194,
+        "best_tile_score": 0.060756,
+        "best_tile_id": "r1c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.35,
+          1.0,
+          1.0
+        ]
+      },
+      "V3": {
+        "video_id": "V3",
+        "time_s": 53.0,
+        "score": 0.036186,
+        "global_score": 0.009333,
+        "best_tile_score": 0.063039,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      "V4": {
+        "video_id": "V4",
+        "time_s": 38.0,
+        "score": 0.033063,
+        "global_score": 0.023881,
+        "best_tile_score": 0.042246,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      }
+    },
+    "top_k": [
+      {
+        "rank": 1,
+        "video_id": "V2",
+        "frame_idx": 1500,
+        "time_s": 50.0,
+        "score": 0.116596,
+        "global_score": 0.112815,
+        "best_tile_score": 0.120377,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      {
+        "rank": 2,
+        "video_id": "V2",
+        "frame_idx": 1530,
+        "time_s": 51.0,
+        "score": 0.114056,
+        "global_score": 0.112087,
+        "best_tile_score": 0.116025,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      {
+        "rank": 3,
+        "video_id": "V2",
+        "frame_idx": 1560,
+        "time_s": 52.0,
+        "score": 0.11345,
+        "global_score": 0.112087,
+        "best_tile_score": 0.114812,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      {
+        "rank": 4,
+        "video_id": "V2",
+        "frame_idx": 1050,
+        "time_s": 35.0,
+        "score": 0.113397,
+        "global_score": 0.1162,
+        "best_tile_score": 0.110593,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      {
+        "rank": 5,
+        "video_id": "V2",
+        "frame_idx": 1740,
+        "time_s": 58.0,
+        "score": 0.113129,
+        "global_score": 0.09392,
+        "best_tile_score": 0.132338,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      }
+    ],
+    "verification": {
+      "method": "smolvlm_yesno_logodds",
+      "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "threshold": -3.95,
+      "logodds": -0.047,
+      "decision": "FOUND",
+      "verify_ms": 1934.5
+    }
+  },
+  {
+    "id": "Q06",
+    "text": "Find a camouflage-pattern backpack resting on a black bench.",
+    "global_weight": 0.5,
+    "best": {
+      "id": "Q06",
+      "status": "FOUND",
+      "video_id": "V1",
+      "time_s": 1.0,
+      "score": 0.010275,
+      "global_score": -0.021288,
+      "best_tile_score": 0.041838,
+      "best_tile_id": "r1c1",
+      "best_tile_box_norm": [
+        0.3172,
+        0.35,
+        0.6828,
+        1.0
+      ]
+    },
+    "margin_top1_top2": 0.000185,
+    "score_stats": {
+      "min": -0.044219,
+      "mean": -0.01754,
+      "std": 0.01454,
+      "max": 0.010275
+    },
+    "per_video_best": {
+      "V1": {
+        "video_id": "V1",
+        "time_s": 1.0,
+        "score": 0.010275,
+        "global_score": -0.021288,
+        "best_tile_score": 0.041838,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      "V2": {
+        "video_id": "V2",
+        "time_s": 19.0,
+        "score": 0.001944,
+        "global_score": -0.016732,
+        "best_tile_score": 0.02062,
+        "best_tile_id": "r0c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.0,
+          0.6828,
+          0.65
+        ]
+      },
+      "V3": {
+        "video_id": "V3",
+        "time_s": 47.0,
+        "score": -0.017127,
+        "global_score": -0.046536,
+        "best_tile_score": 0.012281,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      "V4": {
+        "video_id": "V4",
+        "time_s": 17.0,
+        "score": -0.024828,
+        "global_score": -0.066626,
+        "best_tile_score": 0.016971,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      }
+    },
+    "top_k": [
+      {
+        "rank": 1,
+        "video_id": "V1",
+        "frame_idx": 30,
+        "time_s": 1.0,
+        "score": 0.010275,
+        "global_score": -0.021288,
+        "best_tile_score": 0.041838,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      {
+        "rank": 2,
+        "video_id": "V1",
+        "frame_idx": 330,
+        "time_s": 11.0,
+        "score": 0.01009,
+        "global_score": -0.02001,
+        "best_tile_score": 0.04019,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      {
+        "rank": 3,
+        "video_id": "V1",
+        "frame_idx": 1680,
+        "time_s": 56.0,
+        "score": 0.009904,
+        "global_score": -0.037364,
+        "best_tile_score": 0.057173,
+        "best_tile_id": "r0c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.0,
+          1.0,
+          0.65
+        ]
+      },
+      {
+        "rank": 4,
+        "video_id": "V1",
+        "frame_idx": 0,
+        "time_s": 0.0,
+        "score": 0.009629,
+        "global_score": -0.022535,
+        "best_tile_score": 0.041794,
+        "best_tile_id": "r1c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.35,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "rank": 5,
+        "video_id": "V1",
+        "frame_idx": 240,
+        "time_s": 8.0,
+        "score": 0.006847,
+        "global_score": -0.025966,
+        "best_tile_score": 0.039661,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      }
+    ],
+    "verification": {
+      "method": "smolvlm_yesno_logodds",
+      "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "threshold": -3.95,
+      "logodds": -3.5785,
+      "decision": "FOUND",
+      "verify_ms": 1972.9
+    }
+  },
+  {
+    "id": "Q07",
+    "text": "Show a small red fire hydrant on grass at the edge of a parking lot.",
+    "global_weight": 0.5,
+    "best": {
+      "id": "Q07",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 43.0,
+      "score": 0.076747,
+      "global_score": 0.063328,
+      "best_tile_score": 0.090166,
+      "best_tile_id": "r0c0",
+      "best_tile_box_norm": [
+        0.0,
+        0.0,
+        0.3656,
+        0.65
+      ]
+    },
+    "margin_top1_top2": 0.002987,
+    "score_stats": {
+      "min": -0.116522,
+      "mean": -0.064324,
+      "std": 0.07593,
+      "max": 0.076747
+    },
+    "per_video_best": {
+      "V2": {
+        "video_id": "V2",
+        "time_s": 43.0,
+        "score": 0.076747,
+        "global_score": 0.063328,
+        "best_tile_score": 0.090166,
+        "best_tile_id": "r0c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.0,
+          0.3656,
+          0.65
+        ]
+      },
+      "V3": {
+        "video_id": "V3",
+        "time_s": 1.0,
+        "score": -0.099632,
+        "global_score": -0.120672,
+        "best_tile_score": -0.078591,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      "V1": {
+        "video_id": "V1",
+        "time_s": 54.0,
+        "score": -0.099946,
+        "global_score": -0.141402,
+        "best_tile_score": -0.058489,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      "V4": {
+        "video_id": "V4",
+        "time_s": 47.0,
+        "score": -0.107876,
+        "global_score": -0.141875,
+        "best_tile_score": -0.073878,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.3498,
+          0.363,
+          1.0
+        ]
+      }
+    },
+    "top_k": [
+      {
+        "rank": 1,
+        "video_id": "V2",
+        "frame_idx": 1290,
+        "time_s": 43.0,
+        "score": 0.076747,
+        "global_score": 0.063328,
+        "best_tile_score": 0.090166,
+        "best_tile_id": "r0c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.0,
+          0.3656,
+          0.65
+        ]
+      },
+      {
+        "rank": 2,
+        "video_id": "V2",
+        "frame_idx": 1770,
+        "time_s": 59.0,
+        "score": 0.07376,
+        "global_score": 0.064331,
+        "best_tile_score": 0.083189,
+        "best_tile_id": "r0c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.0,
+          0.3656,
+          0.65
+        ]
+      },
+      {
+        "rank": 3,
+        "video_id": "V2",
+        "frame_idx": 780,
+        "time_s": 26.0,
+        "score": 0.073604,
+        "global_score": 0.054562,
+        "best_tile_score": 0.092646,
+        "best_tile_id": "r0c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.0,
+          0.3656,
+          0.65
+        ]
+      },
+      {
+        "rank": 4,
+        "video_id": "V2",
+        "frame_idx": 1380,
+        "time_s": 46.0,
+        "score": 0.073348,
+        "global_score": 0.059088,
+        "best_tile_score": 0.087609,
+        "best_tile_id": "r0c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.0,
+          0.3656,
+          0.65
+        ]
+      },
+      {
+        "rank": 5,
+        "video_id": "V2",
+        "frame_idx": 1110,
+        "time_s": 37.0,
+        "score": 0.0733,
+        "global_score": 0.056285,
+        "best_tile_score": 0.090315,
+        "best_tile_id": "r1c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.35,
+          1.0,
+          1.0
+        ]
+      }
+    ],
+    "verification": {
+      "method": "smolvlm_yesno_logodds",
+      "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "threshold": -3.95,
+      "logodds": -2.4451,
+      "decision": "FOUND",
+      "verify_ms": 1945.7
+    }
+  },
+  {
+    "id": "Q08",
+    "text": "Find the silver drink dispensers on a table near the gym bleachers.",
+    "global_weight": 0.5,
+    "best": {
+      "id": "Q08",
+      "status": "FOUND",
+      "video_id": "V3",
+      "time_s": 13.0,
+      "score": 0.079402,
+      "global_score": 0.063271,
+      "best_tile_score": 0.095533,
+      "best_tile_id": "r0c0",
+      "best_tile_box_norm": [
+        0.0,
+        0.0,
+        0.3656,
+        0.65
+      ]
+    },
+    "margin_top1_top2": 0.000951,
+    "score_stats": {
+      "min": -7.1e-05,
+      "mean": 0.044565,
+      "std": 0.024639,
+      "max": 0.079402
+    },
+    "per_video_best": {
+      "V3": {
+        "video_id": "V3",
+        "time_s": 13.0,
+        "score": 0.079402,
+        "global_score": 0.063271,
+        "best_tile_score": 0.095533,
+        "best_tile_id": "r0c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.0,
+          0.3656,
+          0.65
+        ]
+      },
+      "V4": {
+        "video_id": "V4",
+        "time_s": 15.0,
+        "score": 0.065371,
+        "global_score": 0.039919,
+        "best_tile_score": 0.090823,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      "V1": {
+        "video_id": "V1",
+        "time_s": 49.0,
+        "score": 0.046164,
+        "global_score": 0.044544,
+        "best_tile_score": 0.047783,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      "V2": {
+        "video_id": "V2",
+        "time_s": 19.0,
+        "score": 0.030656,
+        "global_score": 0.011165,
+        "best_tile_score": 0.050148,
+        "best_tile_id": "r0c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.0,
+          0.6828,
+          0.65
+        ]
+      }
+    },
+    "top_k": [
+      {
+        "rank": 1,
+        "video_id": "V3",
+        "frame_idx": 390,
+        "time_s": 13.0,
+        "score": 0.079402,
+        "global_score": 0.063271,
+        "best_tile_score": 0.095533,
+        "best_tile_id": "r0c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.0,
+          0.3656,
+          0.65
+        ]
+      },
+      {
+        "rank": 2,
+        "video_id": "V3",
+        "frame_idx": 420,
+        "time_s": 14.0,
+        "score": 0.078451,
+        "global_score": 0.061369,
+        "best_tile_score": 0.095533,
+        "best_tile_id": "r0c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.0,
+          0.3656,
+          0.65
+        ]
+      },
+      {
+        "rank": 3,
+        "video_id": "V3",
+        "frame_idx": 450,
+        "time_s": 15.0,
+        "score": 0.078137,
+        "global_score": 0.06074,
+        "best_tile_score": 0.095533,
+        "best_tile_id": "r0c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.0,
+          0.3656,
+          0.65
+        ]
+      },
+      {
+        "rank": 4,
+        "video_id": "V3",
+        "frame_idx": 540,
+        "time_s": 18.0,
+        "score": 0.077893,
+        "global_score": 0.060252,
+        "best_tile_score": 0.095533,
+        "best_tile_id": "r0c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.0,
+          0.3656,
+          0.65
+        ]
+      },
+      {
+        "rank": 5,
+        "video_id": "V3",
+        "frame_idx": 570,
+        "time_s": 19.0,
+        "score": 0.077893,
+        "global_score": 0.060252,
+        "best_tile_score": 0.095533,
+        "best_tile_id": "r0c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.0,
+          0.3656,
+          0.65
+        ]
+      }
+    ],
+    "verification": {
+      "method": "smolvlm_yesno_logodds",
+      "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "threshold": -3.95,
+      "logodds": -1.9856,
+      "decision": "FOUND",
+      "verify_ms": 1989.5
+    }
+  },
+  {
+    "id": "Q09",
+    "text": "Find the orange snack packets on a folding table near lockers.",
+    "global_weight": 0.5,
+    "best": {
+      "id": "Q09",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 44.0,
+      "score": 0.135409,
+      "global_score": 0.123976,
+      "best_tile_score": 0.146842,
+      "best_tile_id": "r1c1",
+      "best_tile_box_norm": [
+        0.3187,
+        0.3498,
+        0.6818,
+        1.0
+      ]
+    },
+    "margin_top1_top2": 0.001372,
+    "score_stats": {
+      "min": -0.012381,
+      "mean": 0.047352,
+      "std": 0.046954,
+      "max": 0.135409
+    },
+    "per_video_best": {
+      "V4": {
+        "video_id": "V4",
+        "time_s": 44.0,
+        "score": 0.135409,
+        "global_score": 0.123976,
+        "best_tile_score": 0.146842,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      "V1": {
+        "video_id": "V1",
+        "time_s": 53.0,
+        "score": 0.053838,
+        "global_score": 0.035606,
+        "best_tile_score": 0.072069,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      "V3": {
+        "video_id": "V3",
+        "time_s": 42.0,
+        "score": 0.027315,
+        "global_score": -0.002084,
+        "best_tile_score": 0.056713,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      "V2": {
+        "video_id": "V2",
+        "time_s": 18.0,
+        "score": 0.012144,
+        "global_score": 0.001697,
+        "best_tile_score": 0.02259,
+        "best_tile_id": "r0c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.0,
+          0.3656,
+          0.65
+        ]
+      }
+    },
+    "top_k": [
+      {
+        "rank": 1,
+        "video_id": "V4",
+        "frame_idx": 1320,
+        "time_s": 44.0,
+        "score": 0.135409,
+        "global_score": 0.123976,
+        "best_tile_score": 0.146842,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      {
+        "rank": 2,
+        "video_id": "V4",
+        "frame_idx": 1350,
+        "time_s": 45.0,
+        "score": 0.134037,
+        "global_score": 0.123976,
+        "best_tile_score": 0.144098,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      {
+        "rank": 3,
+        "video_id": "V4",
+        "frame_idx": 1560,
+        "time_s": 52.0,
+        "score": 0.132616,
+        "global_score": 0.12252,
+        "best_tile_score": 0.142712,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      {
+        "rank": 4,
+        "video_id": "V4",
+        "frame_idx": 1740,
+        "time_s": 58.0,
+        "score": 0.132472,
+        "global_score": 0.12217,
+        "best_tile_score": 0.142774,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      {
+        "rank": 5,
+        "video_id": "V4",
+        "frame_idx": 1650,
+        "time_s": 55.0,
+        "score": 0.132412,
+        "global_score": 0.12133,
+        "best_tile_score": 0.143494,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      }
+    ],
+    "verification": {
+      "method": "smolvlm_yesno_logodds",
+      "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "threshold": -3.95,
+      "logodds": -3.1209,
+      "decision": "FOUND",
+      "verify_ms": 2594.5
+    }
+  },
+  {
+    "id": "Q10",
+    "text": "Show a person in a red top standing on the wooden gym floor to the left of the entire block of chairs.",
+    "global_weight": 0.5,
+    "best": {
+      "id": "Q10",
+      "status": "FOUND",
+      "video_id": "V3",
+      "time_s": 51.0,
+      "score": 0.149147,
+      "global_score": 0.12496,
+      "best_tile_score": 0.173334,
+      "best_tile_id": "r1c1",
+      "best_tile_box_norm": [
+        0.3172,
+        0.35,
+        0.6828,
+        1.0
+      ]
+    },
+    "margin_top1_top2": 0.000145,
+    "score_stats": {
+      "min": 0.000238,
+      "mean": 0.056197,
+      "std": 0.048545,
+      "max": 0.149147
+    },
+    "per_video_best": {
+      "V3": {
+        "video_id": "V3",
+        "time_s": 51.0,
+        "score": 0.149147,
+        "global_score": 0.12496,
+        "best_tile_score": 0.173334,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      "V1": {
+        "video_id": "V1",
+        "time_s": 2.0,
+        "score": 0.067858,
+        "global_score": 0.063149,
+        "best_tile_score": 0.072568,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      "V4": {
+        "video_id": "V4",
+        "time_s": 10.0,
+        "score": 0.032292,
+        "global_score": 0.005582,
+        "best_tile_score": 0.059003,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      "V2": {
+        "video_id": "V2",
+        "time_s": 51.0,
+        "score": 0.026375,
+        "global_score": 0.033166,
+        "best_tile_score": 0.019583,
+        "best_tile_id": "r0c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.0,
+          0.3656,
+          0.65
+        ]
+      }
+    },
+    "top_k": [
+      {
+        "rank": 1,
+        "video_id": "V3",
+        "frame_idx": 1530,
+        "time_s": 51.0,
+        "score": 0.149147,
+        "global_score": 0.12496,
+        "best_tile_score": 0.173334,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      {
+        "rank": 2,
+        "video_id": "V3",
+        "frame_idx": 1560,
+        "time_s": 52.0,
+        "score": 0.149002,
+        "global_score": 0.124969,
+        "best_tile_score": 0.173034,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      {
+        "rank": 3,
+        "video_id": "V3",
+        "frame_idx": 1650,
+        "time_s": 55.0,
+        "score": 0.148515,
+        "global_score": 0.120295,
+        "best_tile_score": 0.176735,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      {
+        "rank": 4,
+        "video_id": "V3",
+        "frame_idx": 810,
+        "time_s": 27.0,
+        "score": 0.147599,
+        "global_score": 0.113704,
+        "best_tile_score": 0.181495,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      {
+        "rank": 5,
+        "video_id": "V3",
+        "frame_idx": 1020,
+        "time_s": 34.0,
+        "score": 0.146255,
+        "global_score": 0.114052,
+        "best_tile_score": 0.178458,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      }
+    ],
+    "verification": {
+      "method": "smolvlm_yesno_logodds",
+      "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "threshold": -3.95,
+      "logodds": -1.1618,
+      "decision": "FOUND",
+      "verify_ms": 2007.7
+    }
+  },
+  {
+    "id": "Q11",
+    "text": "Find a person in a black jacket, green shoes and a high bun bending over a bag on the floor.",
+    "global_weight": 0.5,
+    "best": {
+      "id": "Q11",
+      "status": "FOUND",
+      "video_id": "V1",
+      "time_s": 11.0,
+      "score": 0.074446,
+      "global_score": 0.035472,
+      "best_tile_score": 0.113421,
+      "best_tile_id": "r0c2",
+      "best_tile_box_norm": [
+        0.6344,
+        0.0,
+        1.0,
+        0.65
+      ]
+    },
+    "margin_top1_top2": 0.008535,
+    "score_stats": {
+      "min": -0.016204,
+      "mean": 0.029779,
+      "std": 0.021984,
+      "max": 0.074446
+    },
+    "per_video_best": {
+      "V1": {
+        "video_id": "V1",
+        "time_s": 11.0,
+        "score": 0.074446,
+        "global_score": 0.035472,
+        "best_tile_score": 0.113421,
+        "best_tile_id": "r0c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.0,
+          1.0,
+          0.65
+        ]
+      },
+      "V4": {
+        "video_id": "V4",
+        "time_s": 38.0,
+        "score": 0.059921,
+        "global_score": 0.024666,
+        "best_tile_score": 0.095175,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      "V2": {
+        "video_id": "V2",
+        "time_s": 59.0,
+        "score": 0.043222,
+        "global_score": -0.004866,
+        "best_tile_score": 0.09131,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      "V3": {
+        "video_id": "V3",
+        "time_s": 46.0,
+        "score": 0.018384,
+        "global_score": -0.022694,
+        "best_tile_score": 0.059462,
+        "best_tile_id": "r0c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.0,
+          1.0,
+          0.65
+        ]
+      }
+    },
+    "top_k": [
+      {
+        "rank": 1,
+        "video_id": "V1",
+        "frame_idx": 330,
+        "time_s": 11.0,
+        "score": 0.074446,
+        "global_score": 0.035472,
+        "best_tile_score": 0.113421,
+        "best_tile_id": "r0c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.0,
+          1.0,
+          0.65
+        ]
+      },
+      {
+        "rank": 2,
+        "video_id": "V1",
+        "frame_idx": 90,
+        "time_s": 3.0,
+        "score": 0.065911,
+        "global_score": 0.030898,
+        "best_tile_score": 0.100925,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      {
+        "rank": 3,
+        "video_id": "V1",
+        "frame_idx": 360,
+        "time_s": 12.0,
+        "score": 0.065277,
+        "global_score": 0.020637,
+        "best_tile_score": 0.109916,
+        "best_tile_id": "r0c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.0,
+          1.0,
+          0.65
+        ]
+      },
+      {
+        "rank": 4,
+        "video_id": "V1",
+        "frame_idx": 120,
+        "time_s": 4.0,
+        "score": 0.065039,
+        "global_score": 0.017656,
+        "best_tile_score": 0.112422,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      {
+        "rank": 5,
+        "video_id": "V1",
+        "frame_idx": 30,
+        "time_s": 1.0,
+        "score": 0.064162,
+        "global_score": 0.027176,
+        "best_tile_score": 0.101149,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      }
+    ],
+    "verification": {
+      "method": "smolvlm_yesno_logodds",
+      "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "threshold": -3.95,
+      "logodds": -1.7029,
+      "decision": "FOUND",
+      "verify_ms": 1989.1
+    }
+  },
+  {
+    "id": "Q12",
+    "text": "Find someone in light blue reaching toward the drinks on the table next to the gym bleachers.",
+    "global_weight": 0.5,
+    "best": {
+      "id": "Q12",
+      "status": "FOUND",
+      "video_id": "V3",
+      "time_s": 40.0,
+      "score": 0.114296,
+      "global_score": 0.086436,
+      "best_tile_score": 0.142156,
+      "best_tile_id": "r1c0",
+      "best_tile_box_norm": [
+        0.0,
+        0.35,
+        0.3656,
+        1.0
+      ]
+    },
+    "margin_top1_top2": 0.001748,
+    "score_stats": {
+      "min": 0.005845,
+      "mean": 0.061738,
+      "std": 0.035323,
+      "max": 0.114296
+    },
+    "per_video_best": {
+      "V3": {
+        "video_id": "V3",
+        "time_s": 40.0,
+        "score": 0.114296,
+        "global_score": 0.086436,
+        "best_tile_score": 0.142156,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      "V4": {
+        "video_id": "V4",
+        "time_s": 16.0,
+        "score": 0.09475,
+        "global_score": 0.07054,
+        "best_tile_score": 0.11896,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      "V1": {
+        "video_id": "V1",
+        "time_s": 4.0,
+        "score": 0.056542,
+        "global_score": 0.035155,
+        "best_tile_score": 0.077928,
+        "best_tile_id": "r0c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.0,
+          0.6828,
+          0.65
+        ]
+      },
+      "V2": {
+        "video_id": "V2",
+        "time_s": 19.0,
+        "score": 0.037697,
+        "global_score": 0.034709,
+        "best_tile_score": 0.040684,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      }
+    },
+    "top_k": [
+      {
+        "rank": 1,
+        "video_id": "V3",
+        "frame_idx": 1200,
+        "time_s": 40.0,
+        "score": 0.114296,
+        "global_score": 0.086436,
+        "best_tile_score": 0.142156,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      {
+        "rank": 2,
+        "video_id": "V3",
+        "frame_idx": 1170,
+        "time_s": 39.0,
+        "score": 0.112548,
+        "global_score": 0.089339,
+        "best_tile_score": 0.135757,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      {
+        "rank": 3,
+        "video_id": "V3",
+        "frame_idx": 1650,
+        "time_s": 55.0,
+        "score": 0.111379,
+        "global_score": 0.087529,
+        "best_tile_score": 0.135229,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      {
+        "rank": 4,
+        "video_id": "V3",
+        "frame_idx": 1260,
+        "time_s": 42.0,
+        "score": 0.11132,
+        "global_score": 0.085392,
+        "best_tile_score": 0.137249,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      {
+        "rank": 5,
+        "video_id": "V3",
+        "frame_idx": 1560,
+        "time_s": 52.0,
+        "score": 0.111047,
+        "global_score": 0.084796,
+        "best_tile_score": 0.137299,
+        "best_tile_id": "r0c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.0,
+          0.3656,
+          0.65
+        ]
+      }
+    ],
+    "verification": {
+      "method": "smolvlm_yesno_logodds",
+      "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "threshold": -3.95,
+      "logodds": -2.203,
+      "decision": "FOUND",
+      "verify_ms": 2044.7
+    }
+  },
+  {
+    "id": "Q13",
+    "text": "Find a person in a blue shirt getting up from the chair behind the snack table.",
+    "global_weight": 0.5,
+    "best": {
+      "id": "Q13",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 0.0,
+      "score": 0.082296,
+      "global_score": 0.04123,
+      "best_tile_score": 0.123363,
+      "best_tile_id": "r1c1",
+      "best_tile_box_norm": [
+        0.3187,
+        0.3498,
+        0.6818,
+        1.0
+      ]
+    },
+    "margin_top1_top2": 0.002524,
+    "score_stats": {
+      "min": -0.01555,
+      "mean": 0.034089,
+      "std": 0.023871,
+      "max": 0.082296
+    },
+    "per_video_best": {
+      "V4": {
+        "video_id": "V4",
+        "time_s": 0.0,
+        "score": 0.082296,
+        "global_score": 0.04123,
+        "best_tile_score": 0.123363,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      "V1": {
+        "video_id": "V1",
+        "time_s": 1.0,
+        "score": 0.047163,
+        "global_score": 0.013569,
+        "best_tile_score": 0.080758,
+        "best_tile_id": "r1c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.35,
+          1.0,
+          1.0
+        ]
+      },
+      "V3": {
+        "video_id": "V3",
+        "time_s": 42.0,
+        "score": 0.042904,
+        "global_score": 0.00157,
+        "best_tile_score": 0.084237,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      "V2": {
+        "video_id": "V2",
+        "time_s": 21.0,
+        "score": 0.015392,
+        "global_score": -0.007868,
+        "best_tile_score": 0.038652,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      }
+    },
+    "top_k": [
+      {
+        "rank": 1,
+        "video_id": "V4",
+        "frame_idx": 0,
+        "time_s": 0.0,
+        "score": 0.082296,
+        "global_score": 0.04123,
+        "best_tile_score": 0.123363,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      {
+        "rank": 2,
+        "video_id": "V4",
+        "frame_idx": 1320,
+        "time_s": 44.0,
+        "score": 0.079773,
+        "global_score": 0.033748,
+        "best_tile_score": 0.125798,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      {
+        "rank": 3,
+        "video_id": "V4",
+        "frame_idx": 450,
+        "time_s": 15.0,
+        "score": 0.079672,
+        "global_score": 0.035644,
+        "best_tile_score": 0.123699,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      {
+        "rank": 4,
+        "video_id": "V4",
+        "frame_idx": 390,
+        "time_s": 13.0,
+        "score": 0.078552,
+        "global_score": 0.032473,
+        "best_tile_score": 0.124632,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      {
+        "rank": 5,
+        "video_id": "V4",
+        "frame_idx": 480,
+        "time_s": 16.0,
+        "score": 0.077161,
+        "global_score": 0.030569,
+        "best_tile_score": 0.123752,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      }
+    ],
+    "verification": {
+      "method": "smolvlm_yesno_logodds",
+      "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "threshold": -3.95,
+      "logodds": -5.0907,
+      "decision": "NOT_FOUND",
+      "verify_ms": 1907.2
+    }
+  },
+  {
+    "id": "Q14",
+    "text": "Show a cyclist riding across the wooden floor of the gym.",
+    "global_weight": 0.5,
+    "best": {
+      "id": "Q14",
+      "status": "FOUND",
+      "video_id": "V3",
+      "time_s": 46.0,
+      "score": 0.104907,
+      "global_score": 0.071652,
+      "best_tile_score": 0.138162,
+      "best_tile_id": "r1c2",
+      "best_tile_box_norm": [
+        0.6344,
+        0.35,
+        1.0,
+        1.0
+      ]
+    },
+    "margin_top1_top2": 0.001186,
+    "score_stats": {
+      "min": -0.034162,
+      "mean": 0.020904,
+      "std": 0.043731,
+      "max": 0.104907
+    },
+    "per_video_best": {
+      "V3": {
+        "video_id": "V3",
+        "time_s": 46.0,
+        "score": 0.104907,
+        "global_score": 0.071652,
+        "best_tile_score": 0.138162,
+        "best_tile_id": "r1c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.35,
+          1.0,
+          1.0
+        ]
+      },
+      "V1": {
+        "video_id": "V1",
+        "time_s": 4.0,
+        "score": 0.030406,
+        "global_score": 0.019467,
+        "best_tile_score": 0.041345,
+        "best_tile_id": "r0c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.0,
+          0.6828,
+          0.65
+        ]
+      },
+      "V2": {
+        "video_id": "V2",
+        "time_s": 32.0,
+        "score": 0.01781,
+        "global_score": -0.010868,
+        "best_tile_score": 0.046488,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      "V4": {
+        "video_id": "V4",
+        "time_s": 24.0,
+        "score": 0.00736,
+        "global_score": -0.000501,
+        "best_tile_score": 0.015222,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      }
+    },
+    "top_k": [
+      {
+        "rank": 1,
+        "video_id": "V3",
+        "frame_idx": 1380,
+        "time_s": 46.0,
+        "score": 0.104907,
+        "global_score": 0.071652,
+        "best_tile_score": 0.138162,
+        "best_tile_id": "r1c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.35,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "rank": 2,
+        "video_id": "V3",
+        "frame_idx": 1350,
+        "time_s": 45.0,
+        "score": 0.103721,
+        "global_score": 0.068418,
+        "best_tile_score": 0.139023,
+        "best_tile_id": "r1c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.35,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "rank": 3,
+        "video_id": "V3",
+        "frame_idx": 1470,
+        "time_s": 49.0,
+        "score": 0.102942,
+        "global_score": 0.067708,
+        "best_tile_score": 0.138177,
+        "best_tile_id": "r1c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.35,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "rank": 4,
+        "video_id": "V3",
+        "frame_idx": 1560,
+        "time_s": 52.0,
+        "score": 0.102824,
+        "global_score": 0.073368,
+        "best_tile_score": 0.13228,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      {
+        "rank": 5,
+        "video_id": "V3",
+        "frame_idx": 210,
+        "time_s": 7.0,
+        "score": 0.101661,
+        "global_score": 0.067685,
+        "best_tile_score": 0.135637,
+        "best_tile_id": "r1c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.35,
+          1.0,
+          1.0
+        ]
+      }
+    ],
+    "verification": {
+      "method": "smolvlm_yesno_logodds",
+      "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "threshold": -3.95,
+      "logodds": -4.3158,
+      "decision": "NOT_FOUND",
+      "verify_ms": 1956.4
+    }
+  },
+  {
+    "id": "Q15",
+    "text": "Show the small freestanding sign on a slim black pole beside the pale wall in the waiting room.",
+    "global_weight": 0.5,
+    "best": {
+      "id": "Q15",
+      "status": "FOUND",
+      "video_id": "V1",
+      "time_s": 12.0,
+      "score": 0.124432,
+      "global_score": 0.087099,
+      "best_tile_score": 0.161765,
+      "best_tile_id": "r1c0",
+      "best_tile_box_norm": [
+        0.0,
+        0.35,
+        0.3656,
+        1.0
+      ]
+    },
+    "margin_top1_top2": 3e-06,
+    "score_stats": {
+      "min": -0.036116,
+      "mean": 0.023308,
+      "std": 0.05728,
+      "max": 0.124432
+    },
+    "per_video_best": {
+      "V1": {
+        "video_id": "V1",
+        "time_s": 12.0,
+        "score": 0.124432,
+        "global_score": 0.087099,
+        "best_tile_score": 0.161765,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      "V4": {
+        "video_id": "V4",
+        "time_s": 2.0,
+        "score": 0.023673,
+        "global_score": 0.01468,
+        "best_tile_score": 0.032666,
+        "best_tile_id": "r0c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.0,
+          0.363,
+          0.6502
+        ]
+      },
+      "V2": {
+        "video_id": "V2",
+        "time_s": 19.0,
+        "score": -0.000328,
+        "global_score": 3.2e-05,
+        "best_tile_score": -0.000687,
+        "best_tile_id": "r0c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.0,
+          0.6828,
+          0.65
+        ]
+      },
+      "V3": {
+        "video_id": "V3",
+        "time_s": 7.0,
+        "score": -0.0112,
+        "global_score": -0.031335,
+        "best_tile_score": 0.008936,
+        "best_tile_id": "r0c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.0,
+          1.0,
+          0.65
+        ]
+      }
+    },
+    "top_k": [
+      {
+        "rank": 1,
+        "video_id": "V1",
+        "frame_idx": 360,
+        "time_s": 12.0,
+        "score": 0.124432,
+        "global_score": 0.087099,
+        "best_tile_score": 0.161765,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      {
+        "rank": 2,
+        "video_id": "V1",
+        "frame_idx": 210,
+        "time_s": 7.0,
+        "score": 0.124429,
+        "global_score": 0.092759,
+        "best_tile_score": 0.1561,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      {
+        "rank": 3,
+        "video_id": "V1",
+        "frame_idx": 450,
+        "time_s": 15.0,
+        "score": 0.12339,
+        "global_score": 0.085014,
+        "best_tile_score": 0.161765,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      {
+        "rank": 4,
+        "video_id": "V1",
+        "frame_idx": 1410,
+        "time_s": 47.0,
+        "score": 0.123297,
+        "global_score": 0.082782,
+        "best_tile_score": 0.163813,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      {
+        "rank": 5,
+        "video_id": "V1",
+        "frame_idx": 90,
+        "time_s": 3.0,
+        "score": 0.122039,
+        "global_score": 0.087441,
+        "best_tile_score": 0.156636,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      }
+    ],
+    "verification": {
+      "method": "smolvlm_yesno_logodds",
+      "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "threshold": -3.95,
+      "logodds": 5.9485,
+      "decision": "FOUND",
+      "verify_ms": 1971.7
+    }
+  },
+  {
+    "id": "Q16",
+    "text": "Find a bright yellow school bus driving past the parked cars.",
+    "global_weight": 0.5,
+    "best": {
+      "id": "Q16",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 16.0,
+      "score": 0.1002,
+      "global_score": 0.100087,
+      "best_tile_score": 0.100314,
+      "best_tile_id": "r1c1",
+      "best_tile_box_norm": [
+        0.3172,
+        0.35,
+        0.6828,
+        1.0
+      ]
+    },
+    "margin_top1_top2": 0.000792,
+    "score_stats": {
+      "min": -0.042969,
+      "mean": -0.003875,
+      "std": 0.049707,
+      "max": 0.1002
+    },
+    "per_video_best": {
+      "V2": {
+        "video_id": "V2",
+        "time_s": 16.0,
+        "score": 0.1002,
+        "global_score": 0.100087,
+        "best_tile_score": 0.100314,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      "V1": {
+        "video_id": "V1",
+        "time_s": 1.0,
+        "score": -0.022664,
+        "global_score": -0.028731,
+        "best_tile_score": -0.016597,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      "V3": {
+        "video_id": "V3",
+        "time_s": 52.0,
+        "score": -0.0233,
+        "global_score": -0.035246,
+        "best_tile_score": -0.011355,
+        "best_tile_id": "r0c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.0,
+          0.6828,
+          0.65
+        ]
+      },
+      "V4": {
+        "video_id": "V4",
+        "time_s": 25.0,
+        "score": -0.030819,
+        "global_score": -0.039503,
+        "best_tile_score": -0.022134,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.3498,
+          0.363,
+          1.0
+        ]
+      }
+    },
+    "top_k": [
+      {
+        "rank": 1,
+        "video_id": "V2",
+        "frame_idx": 480,
+        "time_s": 16.0,
+        "score": 0.1002,
+        "global_score": 0.100087,
+        "best_tile_score": 0.100314,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      {
+        "rank": 2,
+        "video_id": "V2",
+        "frame_idx": 600,
+        "time_s": 20.0,
+        "score": 0.099408,
+        "global_score": 0.093097,
+        "best_tile_score": 0.10572,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      {
+        "rank": 3,
+        "video_id": "V2",
+        "frame_idx": 630,
+        "time_s": 21.0,
+        "score": 0.094369,
+        "global_score": 0.094244,
+        "best_tile_score": 0.094495,
+        "best_tile_id": "r0c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.0,
+          1.0,
+          0.65
+        ]
+      },
+      {
+        "rank": 4,
+        "video_id": "V2",
+        "frame_idx": 660,
+        "time_s": 22.0,
+        "score": 0.093971,
+        "global_score": 0.098827,
+        "best_tile_score": 0.089116,
+        "best_tile_id": "r0c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.0,
+          1.0,
+          0.65
+        ]
+      },
+      {
+        "rank": 5,
+        "video_id": "V2",
+        "frame_idx": 570,
+        "time_s": 19.0,
+        "score": 0.090894,
+        "global_score": 0.093192,
+        "best_tile_score": 0.088597,
+        "best_tile_id": "r0c2",
+        "best_tile_box_norm": [
+          0.6344,
+          0.0,
+          1.0,
+          0.65
+        ]
+      }
+    ],
+    "verification": {
+      "method": "smolvlm_yesno_logodds",
+      "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "threshold": -3.95,
+      "logodds": -5.4334,
+      "decision": "NOT_FOUND",
+      "verify_ms": 2327.7
+    }
+  },
+  {
+    "id": "Q17",
+    "text": "Show a light-colored handbag on a black bench beside a seated person wearing a light top.",
+    "global_weight": 0.5,
+    "best": {
+      "id": "Q17",
+      "status": "FOUND",
+      "video_id": "V1",
+      "time_s": 11.0,
+      "score": 0.081942,
+      "global_score": 0.051525,
+      "best_tile_score": 0.11236,
+      "best_tile_id": "r1c1",
+      "best_tile_box_norm": [
+        0.3172,
+        0.35,
+        0.6828,
+        1.0
+      ]
+    },
+    "margin_top1_top2": 0.004623,
+    "score_stats": {
+      "min": -0.052135,
+      "mean": -0.00351,
+      "std": 0.043617,
+      "max": 0.081942
+    },
+    "per_video_best": {
+      "V1": {
+        "video_id": "V1",
+        "time_s": 11.0,
+        "score": 0.081942,
+        "global_score": 0.051525,
+        "best_tile_score": 0.11236,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      "V4": {
+        "video_id": "V4",
+        "time_s": 37.0,
+        "score": 0.003681,
+        "global_score": -0.02625,
+        "best_tile_score": 0.033611,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      "V2": {
+        "video_id": "V2",
+        "time_s": 19.0,
+        "score": -0.012561,
+        "global_score": -0.038415,
+        "best_tile_score": 0.013293,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      "V3": {
+        "video_id": "V3",
+        "time_s": 42.0,
+        "score": -0.02733,
+        "global_score": -0.059053,
+        "best_tile_score": 0.004394,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      }
+    },
+    "top_k": [
+      {
+        "rank": 1,
+        "video_id": "V1",
+        "frame_idx": 330,
+        "time_s": 11.0,
+        "score": 0.081942,
+        "global_score": 0.051525,
+        "best_tile_score": 0.11236,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      {
+        "rank": 2,
+        "video_id": "V1",
+        "frame_idx": 90,
+        "time_s": 3.0,
+        "score": 0.07732,
+        "global_score": 0.04117,
+        "best_tile_score": 0.11347,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      {
+        "rank": 3,
+        "video_id": "V1",
+        "frame_idx": 360,
+        "time_s": 12.0,
+        "score": 0.073556,
+        "global_score": 0.036351,
+        "best_tile_score": 0.110761,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      {
+        "rank": 4,
+        "video_id": "V1",
+        "frame_idx": 510,
+        "time_s": 17.0,
+        "score": 0.072304,
+        "global_score": 0.038081,
+        "best_tile_score": 0.106528,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      },
+      {
+        "rank": 5,
+        "video_id": "V1",
+        "frame_idx": 1320,
+        "time_s": 44.0,
+        "score": 0.072292,
+        "global_score": 0.031761,
+        "best_tile_score": 0.112824,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      }
+    ],
+    "verification": {
+      "method": "smolvlm_yesno_logodds",
+      "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "threshold": -3.95,
+      "logodds": 2.8398,
+      "decision": "FOUND",
+      "verify_ms": 2004.6
+    }
+  },
+  {
+    "id": "Q18",
+    "text": "Find a person in the locker-lined hallway wearing a bright yellow motorcycle helmet.",
+    "global_weight": 0.5,
+    "best": {
+      "id": "Q18",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 58.0,
+      "score": 0.083733,
+      "global_score": 0.088279,
+      "best_tile_score": 0.079187,
+      "best_tile_id": "r1c1",
+      "best_tile_box_norm": [
+        0.3187,
+        0.3498,
+        0.6818,
+        1.0
+      ]
+    },
+    "margin_top1_top2": 0.000546,
+    "score_stats": {
+      "min": -0.041685,
+      "mean": 0.020293,
+      "std": 0.03893,
+      "max": 0.083733
+    },
+    "per_video_best": {
+      "V4": {
+        "video_id": "V4",
+        "time_s": 58.0,
+        "score": 0.083733,
+        "global_score": 0.088279,
+        "best_tile_score": 0.079187,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      "V1": {
+        "video_id": "V1",
+        "time_s": 3.0,
+        "score": 0.041544,
+        "global_score": 0.026225,
+        "best_tile_score": 0.056863,
+        "best_tile_id": "r0c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.0,
+          0.6828,
+          0.65
+        ]
+      },
+      "V2": {
+        "video_id": "V2",
+        "time_s": 35.0,
+        "score": 0.010975,
+        "global_score": 0.004093,
+        "best_tile_score": 0.017857,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      "V3": {
+        "video_id": "V3",
+        "time_s": 52.0,
+        "score": -0.015853,
+        "global_score": -0.043972,
+        "best_tile_score": 0.012265,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.35,
+          0.6828,
+          1.0
+        ]
+      }
+    },
+    "top_k": [
+      {
+        "rank": 1,
+        "video_id": "V4",
+        "frame_idx": 1740,
+        "time_s": 58.0,
+        "score": 0.083733,
+        "global_score": 0.088279,
+        "best_tile_score": 0.079187,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      {
+        "rank": 2,
+        "video_id": "V4",
+        "frame_idx": 1320,
+        "time_s": 44.0,
+        "score": 0.083187,
+        "global_score": 0.086163,
+        "best_tile_score": 0.08021,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      {
+        "rank": 3,
+        "video_id": "V4",
+        "frame_idx": 1050,
+        "time_s": 35.0,
+        "score": 0.082927,
+        "global_score": 0.092034,
+        "best_tile_score": 0.073821,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      {
+        "rank": 4,
+        "video_id": "V4",
+        "frame_idx": 780,
+        "time_s": 26.0,
+        "score": 0.082824,
+        "global_score": 0.0878,
+        "best_tile_score": 0.077848,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      {
+        "rank": 5,
+        "video_id": "V4",
+        "frame_idx": 1080,
+        "time_s": 36.0,
+        "score": 0.081399,
+        "global_score": 0.0918,
+        "best_tile_score": 0.070997,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      }
+    ],
+    "verification": {
+      "method": "smolvlm_yesno_logodds",
+      "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "threshold": -3.95,
+      "logodds": -3.1703,
+      "decision": "FOUND",
+      "verify_ms": 1940.0
+    }
+  },
+  {
+    "id": "Q19",
+    "text": "Show an exchange across the snack table as the customer in dark sunglasses reaches toward the seller.",
+    "global_weight": 0.5,
+    "best": {
+      "id": "Q19",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 44.0,
+      "score": 0.054706,
+      "global_score": 0.025573,
+      "best_tile_score": 0.083839,
+      "best_tile_id": "r1c1",
+      "best_tile_box_norm": [
+        0.3187,
+        0.3498,
+        0.6818,
+        1.0
+      ]
+    },
+    "margin_top1_top2": 0.008836,
+    "score_stats": {
+      "min": -0.046757,
+      "mean": -0.000325,
+      "std": 0.030458,
+      "max": 0.054706
+    },
+    "per_video_best": {
+      "V4": {
+        "video_id": "V4",
+        "time_s": 44.0,
+        "score": 0.054706,
+        "global_score": 0.025573,
+        "best_tile_score": 0.083839,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      "V1": {
+        "video_id": "V1",
+        "time_s": 2.0,
+        "score": 0.03664,
+        "global_score": 0.016427,
+        "best_tile_score": 0.056854,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      "V2": {
+        "video_id": "V2",
+        "time_s": 18.0,
+        "score": 0.003622,
+        "global_score": -0.019979,
+        "best_tile_score": 0.027223,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      "V3": {
+        "video_id": "V3",
+        "time_s": 46.0,
+        "score": -0.025067,
+        "global_score": -0.065278,
+        "best_tile_score": 0.015144,
+        "best_tile_id": "r0c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.0,
+          0.3656,
+          0.65
+        ]
+      }
+    },
+    "top_k": [
+      {
+        "rank": 1,
+        "video_id": "V4",
+        "frame_idx": 1320,
+        "time_s": 44.0,
+        "score": 0.054706,
+        "global_score": 0.025573,
+        "best_tile_score": 0.083839,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      {
+        "rank": 2,
+        "video_id": "V4",
+        "frame_idx": 1530,
+        "time_s": 51.0,
+        "score": 0.04587,
+        "global_score": 0.015591,
+        "best_tile_score": 0.076149,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      {
+        "rank": 3,
+        "video_id": "V4",
+        "frame_idx": 1350,
+        "time_s": 45.0,
+        "score": 0.041738,
+        "global_score": 0.025573,
+        "best_tile_score": 0.057904,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      {
+        "rank": 4,
+        "video_id": "V4",
+        "frame_idx": 1200,
+        "time_s": 40.0,
+        "score": 0.041368,
+        "global_score": 0.020078,
+        "best_tile_score": 0.062658,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      {
+        "rank": 5,
+        "video_id": "V4",
+        "frame_idx": 450,
+        "time_s": 15.0,
+        "score": 0.040622,
+        "global_score": 0.014051,
+        "best_tile_score": 0.067193,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      }
+    ],
+    "verification": {
+      "method": "smolvlm_yesno_logodds",
+      "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "threshold": -3.95,
+      "logodds": 0.4177,
+      "decision": "FOUND",
+      "verify_ms": 2044.1
+    }
+  },
+  {
+    "id": "Q20",
+    "text": "Find a red bicycle parked beside the pink bench in the waiting room.",
+    "global_weight": 0.5,
+    "best": {
+      "id": "Q20",
+      "status": "FOUND",
+      "video_id": "V1",
+      "time_s": 21.0,
+      "score": 0.056615,
+      "global_score": 0.030809,
+      "best_tile_score": 0.082422,
+      "best_tile_id": "r0c1",
+      "best_tile_box_norm": [
+        0.3172,
+        0.0,
+        0.6828,
+        0.65
+      ]
+    },
+    "margin_top1_top2": 0.002204,
+    "score_stats": {
+      "min": -0.032588,
+      "mean": -0.000292,
+      "std": 0.027056,
+      "max": 0.056615
+    },
+    "per_video_best": {
+      "V1": {
+        "video_id": "V1",
+        "time_s": 21.0,
+        "score": 0.056615,
+        "global_score": 0.030809,
+        "best_tile_score": 0.082422,
+        "best_tile_id": "r0c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.0,
+          0.6828,
+          0.65
+        ]
+      },
+      "V2": {
+        "video_id": "V2",
+        "time_s": 33.0,
+        "score": 0.012542,
+        "global_score": -0.01257,
+        "best_tile_score": 0.037654,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      },
+      "V4": {
+        "video_id": "V4",
+        "time_s": 0.0,
+        "score": -0.005834,
+        "global_score": -0.005851,
+        "best_tile_score": -0.005817,
+        "best_tile_id": "r1c1",
+        "best_tile_box_norm": [
+          0.3187,
+          0.3498,
+          0.6818,
+          1.0
+        ]
+      },
+      "V3": {
+        "video_id": "V3",
+        "time_s": 1.0,
+        "score": -0.009043,
+        "global_score": -0.033818,
+        "best_tile_score": 0.015731,
+        "best_tile_id": "r1c0",
+        "best_tile_box_norm": [
+          0.0,
+          0.35,
+          0.3656,
+          1.0
+        ]
+      }
+    },
+    "top_k": [
+      {
+        "rank": 1,
+        "video_id": "V1",
+        "frame_idx": 630,
+        "time_s": 21.0,
+        "score": 0.056615,
+        "global_score": 0.030809,
+        "best_tile_score": 0.082422,
+        "best_tile_id": "r0c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.0,
+          0.6828,
+          0.65
+        ]
+      },
+      {
+        "rank": 2,
+        "video_id": "V1",
+        "frame_idx": 660,
+        "time_s": 22.0,
+        "score": 0.054412,
+        "global_score": 0.027028,
+        "best_tile_score": 0.081796,
+        "best_tile_id": "r0c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.0,
+          0.6828,
+          0.65
+        ]
+      },
+      {
+        "rank": 3,
+        "video_id": "V1",
+        "frame_idx": 450,
+        "time_s": 15.0,
+        "score": 0.053151,
+        "global_score": 0.031842,
+        "best_tile_score": 0.07446,
+        "best_tile_id": "r0c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.0,
+          0.6828,
+          0.65
+        ]
+      },
+      {
+        "rank": 4,
+        "video_id": "V1",
+        "frame_idx": 120,
+        "time_s": 4.0,
+        "score": 0.052317,
+        "global_score": 0.028245,
+        "best_tile_score": 0.076389,
+        "best_tile_id": "r0c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.0,
+          0.6828,
+          0.65
+        ]
+      },
+      {
+        "rank": 5,
+        "video_id": "V1",
+        "frame_idx": 180,
+        "time_s": 6.0,
+        "score": 0.051862,
+        "global_score": 0.021459,
+        "best_tile_score": 0.082265,
+        "best_tile_id": "r0c1",
+        "best_tile_box_norm": [
+          0.3172,
+          0.0,
+          0.6828,
+          0.65
+        ]
+      }
+    ],
+    "verification": {
+      "method": "smolvlm_yesno_logodds",
+      "vlm_model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "vlm_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "threshold": -3.95,
+      "logodds": -5.7991,
+      "decision": "NOT_FOUND",
+      "verify_ms": 1920.1
+    }
+  }
+]

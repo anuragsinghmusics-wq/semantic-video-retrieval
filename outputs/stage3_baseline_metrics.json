@@ -1,0 +1,20 @@
+{
+  "search": {
+    "model_id": "google/siglip-base-patch16-224",
+    "model_revision": "7fd15f0689c79d79e38b1c2e2e2370a7bf2761ed",
+    "device": "cpu",
+    "num_threads": 2,
+    "storage_dtype": "float16",
+    "global_weight": 0.5,
+    "index_size_bytes": 1731404,
+    "frames_searched": 240,
+    "unique_embeddings_searched": 945,
+    "views_mapped": 1680,
+    "num_queries": 20,
+    "index_load_time_s": 0.0296,
+    "model_load_time_s": 0.5234,
+    "first_pass_query_ms": 2942.751,
+    "total_search_process_s": 3.5054,
+    "warm_latency": null
+  }
+}

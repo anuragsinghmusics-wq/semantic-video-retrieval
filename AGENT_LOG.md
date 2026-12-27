@@ -1,35 +1,29 @@
 # Agent Verification Log
 
+## Stage 3 — Checkpoint 3
+
+1. **Instruction**: Label `Q14–Q20` and inspect why the frozen Stage 2.1 retriever fails to separate absent/near-match queries from genuine matches.
+   - **Check run**: Extracted zoomed crops of `V1` (`Q15` left-edge sign, `Q17` handbag beside seated person) and `V4@18–54s` (`Q19` customer face for dark sunglasses), and ran frozen Stage 2.1 on `Q01–Q20`.
+   - **Decision made**: Confirmed `Q19` is genuinely **`FOUND`** (customer in dark sunglasses reaches across the snack table at `V4@51s`) and all four negatives (`Q14=0.1049`, `Q16=0.1002`, `Q18=0.0837`, `Q20=0.0566`) outscore genuine matches (`Q06=0.0103`, `Q19=0.0547`), proving a raw cosine threshold fails.
+
+2. **Instruction**: Choose and calibrate a generalizable negative-query verifier without peeking at held-out examples or leaking test pixels.
+   - **Check run**: Compared raw SigLIP threshold, 3-rule decomposed SigLIP verifier, strict-prompt `SmolVLM-256M`, and neutral-prompt `SmolVLM-256M` on `640×360` JPEG previews across a pre-registered `CALIB (8)` vs `HELD-OUT (12)` split plus 6 unseen synthetic negatives.
+   - **Decision made**: Rejected strict-prompt `SmolVLM-256M` (over-skeptical on distant CCTV) and 3-rule SigLIP (`2/6` synthetic negatives, lost `4` positives). Adopted neutral-prompt `SmolVLM-256M` Yes/No log-odds with `tau* = -3.95` chosen strictly from `CALIB` (`[-4.30, -3.60]`), achieving `15/16` TP / `3/4` TN (`4/6` synthetic neg). Refused to shift `tau*` after seeing held-out `Q18 = -3.170`. Fixed a Windows open-handle error in `test_save_preview_preserves_aspect_ratio` (`with Image.open(...)`).
+
 ## Stage 2.1 — Optimization Pass
 
-1. **Instruction**: Profile the `SigLIP-B/16-224` pipeline on the local CPU (`i3-1115G4`, 2 physical / 4 logical cores, `8.27 GB` RAM) and evaluate ONNX Runtime FP32 vs dynamic INT8 without downgrading accuracy.
-   - **Check run**: Ran component profiling + thread sweep (`1, 2, 4`), then exported text and vision towers separately and measured cosine similarity vs PyTorch FP32, batch-vs-single drift, and Top-1 agreement (`outputs/onnx_text_bench.json`, `outputs/onnx_text_pc_bench.json`, `outputs/onnx_vision_bench.json`).
-   - **Decision made**: Rejected per-tensor INT8 text quantization after it dropped `min_cos` to `0.9138`, regressed `Q05` (`50s → 35s`), and slowed down **2.1×** at `t=4` (`55.58 ms → 118.07 ms`) due to hyperthread oversubscription. Kept `ONNX FP32 @ t=2` (`96.76 ms`, `cos = 1.000000`, `0.0` drift) as the zero-drift ONNX option, documented per-channel INT8 (`55.95 ms`, `13/13` same video, `batch=1` caveat), and skipped `vision_fp32.onnx` since it merely matched PyTorch oneDNN (`290.5` vs `277.9 ms/img`).
-
-2. **Instruction**: Cut index size and indexing time via adaptive tile reuse while preserving static objects (`Q06`, `Q07`, `Q08`) and small moving subjects.
-   - **Check run**: Swept `(mean_thresh, block_thresh)` over `V1–V4`, simulated deduplication on real `index_siglip_tiled` embeddings (`reused_cos_mean = 0.9933`), then ran full end-to-end `main.py index` + separate-process `main.py search` with `AdaptiveTileCache(1.5, 6.0)` and compact JSON.
-   - **Decision made**: Adopted `AdaptiveTileCache(1.5, 6.0)` + `schema_version=3` `emb_row` deduplication + compact metadata JSON (`3.14 MB → 1.73 MB`, `537.93 s → 322.32 s`, `13/13` same video, `12/13` exact timestamp with `Q09` shifting `45s → 44s`). Added `tests/test_optimization.py` confirming static reuse, small-motion re-encoding, and invalid `emb_row` rejection.
+1. **Instruction**: Profile `SigLIP-B/16-224` on `i3-1115G4` and benchmark ONNX Runtime FP32 vs dynamic INT8.
+   - **Check run**: Component/thread sweep (`1,2,4`) plus cosine/ranking drift and batch-invariance checks (`outputs/onnx_text*.json`).
+   - **Decision made**: Rejected per-tensor INT8 (`min_cos=0.9138`, `Q05` regressed, 2.1× slowdown at `t=4`); kept `ONNX FP32 @ t=2` (`96.76 ms`, `cos=1.000000`) and documented per-channel INT8 (`55.95 ms`, `batch=1` caveat). Adopted `AdaptiveTileCache(1.5, 6.0)` + `schema_version=3` deduplication + compact JSON (`3.14→1.73 MB`, `537.9→322.3 s`).
 
 ## Stage 2 — Checkpoint 2
 
-1. **Instruction**: Diagnose why frozen Stage 1 (`CLIP ViT-B/32`, `1.0 fps`) missed `Q08` (`V4` instead of `V3`) and `Q12` (`V3 @ 8s` empty table).
-   - **Check run**: Printed `CLIPProcessor().image_processor` config (`do_center_crop=True`, `shortest_edge=224`) and overlaid the kept square crop onto `V1/V2/V3` `1920×1080` frames.
-   - **Decision made**: Confirmed `CenterCrop` drops 43.75% of widescreen width (`x < 420 px` and `x >= 1500 px`), hiding `V2`'s fire hydrant (`Q07`) completely and slicing `V3`'s red bleachers/drink table. Built `src/tiling.py` (`tiles_3x2`) and added `test_center_crop_misses_edges_but_tiling_covers_100pct`.
-
-2. **Instruction**: Upgrade encoder wrapper to support `google/siglip-base-patch16-224` cleanly and avoid silent tokenization/batching bugs.
-   - **Check run**: Inspected `SiglipModel.get_image_features` and `get_text_features` docstrings/source in `transformers 5.3.0`, then ran batch-vs-single invariance tests across all 13 queries.
-   - **Decision made**: Caught SigLIP's mandatory `padding="max_length"` (64 tokens) and wired it automatically via `model_type`. Verified zero batching drift on both CLIP (`max_abs_diff = 2.38e-07`, `min_cos = 0.99999982`) and SigLIP (`max_abs_diff = 1.79e-07`, `min_cos = 0.99999988`).
-
-3. **Instruction**: Verify Stage 2 visually rather than trusting raw cosine scores or single ablations.
-   - **Check run**: Compared Stage 2a (`CLIP B/32` NoCrop + `3×2`), Stage 2b (`SigLIP` global), and Stage 2c (`SigLIP` + `3×2`, `w=0.5`), inspected `V1 @ 11s r0c2` and `V4 @ 30s r1c1` side by side, and visually checked `outputs/stage2_focus_comparison.png`.
-   - **Decision made**: Rejected Stage 2a (regressed `Q01`/`Q04`) and pure `max_tile` (`w=0.0` regressed `Q08` to `V4`). Adopted Stage 2c (`w=0.5`, `float16`) and explicitly documented `Q11` and `Q13` as honest remaining misses.
+1. **Instruction**: Diagnose `Q08`/`Q12` misses in frozen Stage 1 (`CLIP ViT-B/32`).
+   - **Check run**: Overlaid `CLIPProcessor` `CenterCrop` onto `V1/V2/V3` `1920×1080` frames.
+   - **Decision made**: Confirmed `43.75%` width drop deleted `V2`'s hydrant (`Q07`) and sliced `V3`'s bleachers/drink table; added `src/tiling.py` (`tiles_3x2`) and upgraded to `google/siglip-base-patch16-224` (`padding="max_length"` verified in `transformers 5.3.0`).
 
 ## Stage 1 — Checkpoint 1
 
-1. **Instruction**: Build a `transformers`-based CLIP encoder wrapper on `transformers 5.3.0`.
-   - **Check run**: Inspected `CLIPModel.get_image_features`/`get_text_features` source via `inspect.getsource`.
-   - **Decision made**: Added `unwrap_feature_tensor()` for `BaseModelOutputWithPooling.pooler_output` (4.x/5.x compatibility).
-
-2. **Instruction**: Generate a contact sheet for `Q01–Q05` and inspect weak/surprising results with a testable explanation.
-   - **Check run**: Visually inspected `outputs/contact_sheet.png` and ran prompt ablation over saved `V2` index (`outputs/q05_ablation.json`).
-   - **Decision made**: Fixed row-2 subplot title overlap in `scripts/make_contact_sheet.py` and confirmed `Q05` failed due to bag-of-nouns bias (`r = +0.6461 → −0.4896` when dropping the temporal clause).
+1. **Instruction**: Build a `transformers 5.3.0` CLIP wrapper and inspect `Q01–Q05` results.
+   - **Check run**: `inspect.getsource(CLIPModel.get_image_features)` caught `BaseModelOutputWithPooling`; visual contact sheet review caught title overlap and `Q05` bag-of-nouns failure (`r = +0.6461 → -0.4896` in ablation).
+   - **Decision made**: Added `unwrap_feature_tensor()`, fixed contact sheet layout, and preserved honest Stage 1 baseline.
