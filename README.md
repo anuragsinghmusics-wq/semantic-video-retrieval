@@ -234,7 +234,11 @@ Running the frozen Stage 2.1 retriever on `Q01–Q20` (`16` visually verified `F
 - Genuine positives: `Q06 = 0.0103` (camo backpack), `Q19 = 0.0547` (exchange across snack table), `Q07 = 0.0767` (fire hydrant), `Q08 = 0.0794` (silver dispensers), `Q17 = 0.0819` (handbag on bench).
 
 - **Two-Phase Solution (`src/verifier.py`):** Frees SigLIP (`del encoder.model, encoder; gc.collect()`), loads `HuggingFaceTB/SmolVLM-256M-Instruct` (`do_image_splitting=False`, `float32`), and runs a **single forward pass** (no autoregressive decoding!) to compute:
-  $$\text{log-odds} = \operatorname{logsumexp}(\text{logit}[\text{"Yes"},\text{"yes"}]) - \operatorname{logsumexp}(\text{logit}[\text{"No"},\text{"no"}])$$
+
+  ```math
+  \text{log-odds} = \mathrm{logsumexp}(\mathrm{logit}[\text{Yes}, \text{yes}]) - \mathrm{logsumexp}(\mathrm{logit}[\text{No}, \text{no}])
+  ```
+
   on the neutral query-preserving prompt: `"Is there {query_without_leading_verb} in this image? Answer Yes or No."`
 - **Pre-Registered Calibration Split (zero held-out peeking):**
   - `CALIB (8)`: `Q01, Q02, Q04, Q06, Q08, Q09` (`POS`) + `Q14, Q16` (`NEG`) → optimal band `[-4.30, -3.60]` → midpoint **`τ* = -3.95`**.
