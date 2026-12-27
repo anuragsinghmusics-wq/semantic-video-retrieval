@@ -1,4 +1,6 @@
-# Semantic Video Retrieval (Checkpoint 2 + Optimization Pass)
+# Semantic Video Retrieval — Stage 3
+
+See [Stage 3 results, calibration and agent log](stage3/README.md). Search now applies rejection by default. Earlier benchmark figures below describe Stage 2.
 
 Natural-language search over silent video archives using a two-step, disk-persisted vision–language embedding pipeline (`index` once, `search` separately in a new process).
 
@@ -107,3 +109,4 @@ python -m unittest discover -s tests -v
 `10/10` unit tests pass (`tests/test_retrieval_core.py`, `tests/test_stage2.py`, `tests/test_optimization.py`), covering query validation, `transformers` 4.x/5.x output unwrapping, `CenterCrop` 43.75% width drop vs 100% tile coverage, multi-view fusion rescuing `Q08`, `float16` precision, `AdaptiveTileCache` static preservation + small-motion triggering, and schema-v3 `emb_row` round-trip + invalid-pointer rejection.
 
 See [CHANGELOG.md](CHANGELOG.md) and [AGENT_LOG.md](AGENT_LOG.md).
+

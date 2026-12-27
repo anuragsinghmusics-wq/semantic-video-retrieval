@@ -21,6 +21,7 @@ import torch
 import transformers
 from PIL import Image
 
+from src.reject import decide, evidence
 from src.adaptive_cache import AdaptiveTileCache
 from src.encoder import DEFAULT_MODEL_ID, ClipEncoder
 from src.index_store import INDEX_SCHEMA_VERSION, load_index, save_index
@@ -307,6 +308,11 @@ def cmd_search(args: argparse.Namespace) -> None:
         top_k=args.top_k,
         global_weight=global_weight,
     )
+    checks = evidence(texts, answers, encoder, bundle)
+    answers = [decide(hit, check) for hit, check in zip(answers, checks)]
+    for row, check, answer in zip(diagnostics, checks, answers):
+        row["rejection"] = check
+        row["status"] = answer["status"]
     query_time_ms = (time.perf_counter() - t_query) * 1000.0
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -490,3 +496,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

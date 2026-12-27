@@ -1,5 +1,9 @@
 # Changelog
 
+## Stage 3
+
+Added subject and color checks after ranking. See [the agent log and evaluation](stage3/README.md).
+
 ## Checkpoint 2.1 (CPU Profiling, Adaptive Tile Reuse & ONNX Benchmark)
 - Profiled exact machine (`i3-1115G4`, 2 physical / 4 logical cores, `8.27 GB` RAM) and component bottlenecks (`outputs/profile_baseline.json`): image encoding = 96% of indexing, text encoding = 97% of warm query latency.
 - Added `src/adaptive_cache.py` (reference-thumbnail cache using `mean_abs_diff < 1.5` and `max_8x8_block_diff < 6.0` to preserve static objects and catch tiny motion) + deduplicated `schema_version=3` `emb_row` pointers (`src/index_store.py`, `src/retrieval.py`).
@@ -17,3 +21,4 @@
 
 ## Checkpoint 1 (Stage 1 — Baseline)
 - Added disk-persisted semantic video retrieval pipeline (`main.py`) using `openai/clip-vit-base-patch32` (`3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268`), `1.0 fps` sequential `grab`/`retrieve`, `unwrap_feature_tensor` for `transformers` 4.x/5.x, `Q05` prompt ablation, contact sheet fix, and 5 unit tests.
+
